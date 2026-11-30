@@ -59,7 +59,7 @@
     <string name="red_packet_invalid_id">无效的红包编号</string>
     <string name="red_packet_chain_query_fail">链上查询失败</string>
     <string name="red_packet_insufficient_refund">可退回余额不足</string>
-    <string name="red_packet_mnemonic_fail">助记词获取失败</string>
+    <string name="red_packet_mnemonic_fail">恢复码获取失败</string>
     <string name="red_packet_contract_refund_fail">合约退回失败</string>
     <string name="red_packet_not_exist">红包不存在</string>
     <string name="red_packet_contract_receive_fail">合约领取失败</string>

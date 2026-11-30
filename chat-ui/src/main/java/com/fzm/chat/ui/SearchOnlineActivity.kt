@@ -91,7 +91,7 @@ class SearchOnlineActivity : BizActivity() {
                 MainModule.QR_SCAN to null
             ),
         ).apply {
-            // 上架版不提供从本地助记词账户导入好友的入口
+            // 上架版不提供从本地恢复码账户导入好友的入口
             if (!W.PHONE_LOGIN_ONLY) {
                 add(
                     SearchOptionBean(

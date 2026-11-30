@@ -146,7 +146,7 @@ class DecryptMnemonicFragment : PasswordVerifyFragment() {
             LocalAccountType.BACKUP_EMAIL
         }
         if (viewModel.tryRecoverMnemonic(account!!, type)) {
-            // 首先尝试自动恢复助记词
+            // 首先尝试自动恢复恢复码
             return
         }
         if (loginType == ChatConst.PHONE) {

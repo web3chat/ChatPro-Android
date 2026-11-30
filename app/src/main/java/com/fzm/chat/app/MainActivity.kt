@@ -242,7 +242,7 @@ class MainActivity : BizActivity() {
     /** 默认问题库（仅问题，答案由 DeepSeek 实时生成） */
     private val aiDefaultQuestionPool by lazy {
         if (W.PHONE_LOGIN_ONLY) {
-            // 上架版不展示助记词/转账/红包相关问题
+            // 上架版不展示恢复码/转账/红包相关问题
             listOf(
                 getString(R.string.app_ai_question3),
                 getString(R.string.app_ai_question4),

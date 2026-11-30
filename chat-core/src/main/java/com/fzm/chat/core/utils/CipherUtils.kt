@@ -27,7 +27,7 @@ class CipherUtils {
             .ifEmpty { "chat33Cipher-CHANGE_ME" }
 
         /**
-         * 创建助记词
+         * 创建恢复码
          * 中文:     lang:1 bitSize:160
          * English:  lang:0 bitSize:128
          *
@@ -46,7 +46,7 @@ class CipherUtils {
 
 
         /**
-         * 通过主链类型和助记词获取HDWallet对象
+         * 通过主链类型和恢复码获取HDWallet对象
          */
         @JvmStatic
         fun getHDWallet(coinType: String, mnem: String): HDWallet? {
@@ -198,7 +198,7 @@ class CipherUtils {
         }
 
         /**
-         * 对助记词进行加密
+         * 对恢复码进行加密
          */
         @JvmStatic
         fun seedEncKey(encPassword: ByteArray?, seed: String): String? {
@@ -213,7 +213,7 @@ class CipherUtils {
         }
 
         /**
-         * 对助记词进行解密
+         * 对恢复码进行解密
          */
         @JvmStatic
         fun seedDecKey(encPassword: ByteArray?, seed: String): String? {
@@ -228,7 +228,7 @@ class CipherUtils {
         }
 
         /**
-         * 解密外部传入的助记词
+         * 解密外部传入的恢复码
          */
         @JvmStatic
         fun decryptMnemonicString(encMnem: String, password: String): String? {
@@ -237,7 +237,7 @@ class CipherUtils {
         }
 
         /**
-         * 加密外部传入的助记词
+         * 加密外部传入的恢复码
          */
         @JvmStatic
         fun encryptMnemonicString(mnem: String, password: String): String? {

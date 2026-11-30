@@ -251,7 +251,7 @@ object DeepSeekClient {
         sb.appendLine("- 红包：支持普通红包和链上红包（BTY/ETH/BNB 等多币种）")
         sb.appendLine("- DApp 浏览器：内置 Web3 浏览器，支持连接钱包与 DApp 交互")
         sb.appendLine("- 通讯录：好友管理、群组管理")
-        sb.appendLine("- 账户安全：助记词备份、密码设置、设备管理")
+        sb.appendLine("- 账户安全：恢复码备份、密码设置、设备管理")
         sb.appendLine("- OA 办公：企业组织架构、审批流程（部分版本）")
         sb.appendLine()
 

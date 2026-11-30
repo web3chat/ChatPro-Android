@@ -32,7 +32,7 @@ class EndPointLoginActivity : AppCompatActivity() {
         ARouter.getInstance().inject(this)
         EasyDialog.Builder()
             .setHeaderTitle("退出通知")
-            .setContent("你的账号于${datetime.format("yyyy/MM/dd HH:mm")}在${deviceName}设备上登录，如果不是你的操作，可能你的密码或助记词已经泄露，请尽快修改密码或创建新助记词账户使用。")
+            .setContent("你的账号于${datetime.format("yyyy/MM/dd HH:mm")}在${deviceName}设备上登录，如果不是你的操作，可能你的密码或恢复码已经泄露，请尽快修改密码或创建新恢复码账户使用。")
             .setBottomRightText("知道了")
             .setCancelable(false)
             .setBottomRightClickListener {

@@ -6,8 +6,8 @@
     <string name="core_error_unknown">未知错误</string>
     <string name="core_error_decrypt_fail">解密失败</string>
     <string name="core_error_encrypt_fail">加密失败</string>
-    <string name="core_error_create_words_fail">创建助记词失败</string>
-    <string name="core_error_save_words_fail">保存助记词失败</string>
+    <string name="core_error_create_words_fail">创建恢复码失败</string>
+    <string name="core_error_save_words_fail">保存恢复码失败</string>
 
     <string name="core_channel_notification">其他通知</string>
     <string name="core_channel_notification_desc">下载等场景使用的通知类别</string>

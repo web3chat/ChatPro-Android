@@ -19,11 +19,11 @@
     <string name="chat_tip_confirm_to_del_server">确定要删除这个服务器吗？</string>
     <string name="chat_click_again_to_exit">再按一次退出应用</string>
 
-    <string name="chat_login_type_words">助记词账户</string>
+    <string name="chat_login_type_words">恢复码账户</string>
     <string name="chat_login_create_account">创建账户</string>
     <string name="chat_login_import_account">导入账户</string>
     <string name="chat_login_type_account">手机号/邮箱</string>
-    <string name="chat_login_find_mnem_words">找回部分助记词登录</string>
+    <string name="chat_login_find_mnem_words">找回部分恢复码登录</string>
 
     <string name="chat_login_tips_agree_protocol">请先勾选协议</string>
     <string name="chat_login_tips_choose_server">请先选择服务器</string>
@@ -53,32 +53,32 @@
     <string name="chat_tip_wrong_server_format">服务器地址格式错误</string>
     <string name="chat_tip_confirm_to_del_server_group">确定要删除这个服务器分组吗？</string>
 
-    <string name="chat_login_title_create_mnem">备份助记词</string>
+    <string name="chat_login_title_create_mnem">备份恢复码</string>
     <string name="chat_login_mnem_chinese">中文</string>
     <string name="chat_login_mnem_english">English</string>
-    <string name="chat_login_tips_remember_mnem">请务必抄下助记词，确定之后将进行校验</string>
-    <string name="chat_login_warn_secure_mnem">提示：请勿截图！如果有人获取你的助记词将直接获取你的资产！请抄写下助记词并存放在安全的地方，我们会在下一屏进行校验。</string>
-    <string name="chat_login_change_mnem">更换助记词</string>
+    <string name="chat_login_tips_remember_mnem">请务必抄下恢复码，确定之后将进行校验</string>
+    <string name="chat_login_warn_secure_mnem">提示：请勿截图！如果有人获取你的恢复码将直接获取你的账号！请抄写下恢复码并存放在安全的地方，我们会在下一屏进行校验。</string>
+    <string name="chat_login_change_mnem">更换恢复码</string>
     <string name="chat_login_backup_mnem">开始备份</string>
     <string name="chat_login_backup_skip">跳过备份</string>
-    <string name="chat_login_validate_mnem">验证您备份的助记词</string>
+    <string name="chat_login_validate_mnem">验证您备份的恢复码</string>
     <string name="chat_login_click_correct_order">请按照正确的顺序点击每个单词</string>
-    <string name="chat_login_mnem_wrong">助记词不正确</string>
-    <string name="chat_login_mnem_backup_fail">助记词备份失败</string>
-    <string name="chat_login_mnem_backup_success">助记词备份成功</string>
+    <string name="chat_login_mnem_wrong">恢复码不正确</string>
+    <string name="chat_login_mnem_backup_fail">恢复码备份失败</string>
+    <string name="chat_login_mnem_backup_success">恢复码备份成功</string>
 
     <string name="chat_login_title_import_account">导入账户</string>
 
-    <string name="chat_login_import_mnem_hint">请输入助记词</string>
-    <string name="chat_login_import_mnem_support_tips">支持导入所有遵循BIP标准生成的助记词</string>
+    <string name="chat_login_import_mnem_hint">请输入恢复码</string>
+    <string name="chat_login_import_mnem_support_tips">支持导入所有遵循BIP标准生成的恢复码</string>
     <string name="chat_login_import_private_key_chain">主链：</string>
     <string name="chat_login_import_private_key_chain_bty">BTY</string>
     <string name="chat_login_import_private_key_hint">请输入私钥或扫描私钥生成的二维码录入</string>
 
     <string name="chat_login_start_import_account">开始导入</string>
-    <string name="chat_login_mnem_import_fail">助记词导入失败</string>a
-    <string name="chat_login_mnem_import_success">助记词导入成功</string>
-    <string name="chat_login_mnem_recover_success">助记词自动恢复成功，请重新设置密码</string>
+    <string name="chat_login_mnem_import_fail">恢复码导入失败</string>a
+    <string name="chat_login_mnem_import_success">恢复码导入成功</string>
+    <string name="chat_login_mnem_recover_success">恢复码自动恢复成功，请重新设置密码</string>
 
     <!--首页-->
     <string name="chat_home_action_scan">扫一扫</string>
@@ -145,7 +145,7 @@
 
     <!--安全管理-->
     <string name="chat_title_security_setting">账户管理</string>
-    <string name="chat_tips_export_words">导出助记词</string>
+    <string name="chat_tips_export_words">导出恢复码</string>
     <string name="chat_tips_export_s2">导出S2</string>
     <string name="chat_tips_export_private">导出私钥</string>
     <string name="chat_tips_phone">手机号</string>
@@ -154,12 +154,12 @@
     <string name="chat_tips_action1">修改密码</string>
     <string name="chat_tips_action2">设置密码</string>
     <string name="chat_tips_action3">去绑定</string>
-    <string name="chat_security_setting_tip1">助记词用于加密聊天消息以及聊天文件，更换设备登录时需导入同一助记词才可查看历史加密消息，请及时导出助记词保存至安全的地方！</string>
-    <string name="chat_security_setting_tip2">助记词可通过手机/邮箱和密聊密码加密上传至官方服务器，提供助记词找回服务。</string>
-    <string name="chat_save_words_tip">请务必抄下助记词并存放至安全的地方，若助记词丢失，重装或换设备登录时将无法查看历史加密消息！并无法重置密聊密码！若助记词被他人获取，将可能获取你的信息！</string>
+    <string name="chat_security_setting_tip1">恢复码用于加密聊天消息以及聊天文件，更换设备登录时需导入同一恢复码才可查看历史加密消息，请及时导出恢复码保存至安全的地方！</string>
+    <string name="chat_security_setting_tip2">恢复码可通过手机/邮箱和密聊密码加密上传至官方服务器，提供恢复码找回服务。</string>
+    <string name="chat_save_words_tip">请务必抄下恢复码并存放至安全的地方，若恢复码丢失，重装或换设备登录时将无法查看历史加密消息！并无法重置密聊密码！若恢复码被他人获取，将可能获取你的信息！</string>
     <string name="chat_save_words_tips2">请务必抄下并存放至安全的地方！</string>
     <string name="chat_tips_chat_pwd_error">密聊密码错误</string>
-    <string name="chat_tips_mnem_export_fail">助记词导出失败</string>
+    <string name="chat_tips_mnem_export_fail">恢复码导出失败</string>
     <string name="chat_tips_private_export_fail">私钥导出失败</string>
     <string name="chat_title_bind_phone">绑定手机</string>
     <string name="chat_title_bind_email">绑定邮箱</string>
@@ -171,11 +171,11 @@
     <string name="chat_tips_bind_account_success">绑定成功</string>
     <string name="chat_action_unbind_and_rebind">解除并绑定</string>
     <string name="chat_action_unbind_phone_login">手机号登录</string>
-    <string name="chat_action_unbind_import_mnem">导入助记词</string>
-    <string name="chat_tips_override_bind">手机号/邮箱已绑定过其他助记词账户，是否解除原绑定并重新绑定本地助记词账户？</string>
+    <string name="chat_action_unbind_import_mnem">导入恢复码</string>
+    <string name="chat_tips_override_bind">手机号/邮箱已绑定过其他恢复码账户，是否解除原绑定并重新绑定本地恢复码账户？</string>
     <string name="chat_tips_override_bind2">若原帐号有资产，将无法通过手机号找回，有丢失风险，请谨慎解绑！</string>
-    <string name="chat_tips_phone_forget_password">忘记密聊密码将无法通过手机号找回原账号！您可以通过：\n1、导入助记词登录（可修改密码）；\n2、解除原绑定，重新生成新账号并绑定本手机号。</string>
-    <string name="chat_tips_email_forget_password">忘记密聊密码将无法通过邮箱找回原账号！您可以通过：\n1、导入助记词登录（可修改密码）；\n2、手机号登录尝试找回，或手机号登录的忘记密码，进行“解除并绑定”的操作</string>
+    <string name="chat_tips_phone_forget_password">忘记密聊密码将无法通过手机号找回原账号！您可以通过：\n1、导入恢复码登录（可修改密码）；\n2、解除原绑定，重新生成新账号并绑定本手机号。</string>
+    <string name="chat_tips_email_forget_password">忘记密聊密码将无法通过邮箱找回原账号！您可以通过：\n1、导入恢复码登录（可修改密码）；\n2、手机号登录尝试找回，或手机号登录的忘记密码，进行“解除并绑定”的操作</string>
     <string name="chat_tips_override_forget_password2">解除原绑定将丢失原账号信息和资产，请谨慎解绑！</string>
 
     <!--设置中心-->
@@ -191,7 +191,7 @@
     <string name="chat_set_chat_password">请设置密聊密码</string>
     <string name="chat_input_chat_password">请输入密聊密码</string>
     <string name="chat_encrypt_password_hint">8–16位数字、字母或符号组合</string>
-    <!--修改助记词密码-->
+    <!--修改恢复码密码-->
     <string name="chat_title_set_encrypt_password">设置密聊密码</string>
     <string name="chat_title_encrypt_password">修改密聊密码</string>
     <string name="chat_tips_old_encrypt_pwd">旧密码</string>
@@ -488,10 +488,10 @@
     <string name="login_action_send_code">获取验证码</string>
     <string name="login_action_login">登录</string>
     <string name="login_use_email">邮箱登录</string>
-    <string name="login_use_email_tips">邮箱找回部分助记词登录</string>
+    <string name="login_use_email_tips">邮箱找回部分恢复码登录</string>
     <string name="login_use_phone">手机登录</string>
     <string name="login_use_phone_tips">手机号未绑定账号将自动生成账号</string>
-    <string name="login_tips_unbind_yet">手机号/邮箱还未绑定过助记词账户，请选择其他方式进入聊天。</string>
+    <string name="login_tips_unbind_yet">手机号/邮箱还未绑定过恢复码账户，请选择其他方式进入聊天。</string>
 
     <string name="chat_dialog_action_take_photo">拍照</string>
     <string name="chat_dialog_action_select_picture">从相册选择</string>
@@ -797,7 +797,7 @@
     <string name="chat_label_confirm">确定</string>
     <string name="chat_label_forgot_password">忘记密码</string>
     <string name="chat_label_send_to">发送给：</string>
-    <string name="chat_label_mnem_verify">助记词验证</string>
+    <string name="chat_label_mnem_verify">恢复码验证</string>
     <string name="chat_label_phone_verify">手机号验证</string>
     <string name="chat_label_email_verify">邮箱验证</string>
     <string name="chat_label_group_owner">群主</string>

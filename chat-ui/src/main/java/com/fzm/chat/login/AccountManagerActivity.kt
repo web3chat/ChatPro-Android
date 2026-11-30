@@ -63,7 +63,7 @@ class AccountManagerActivity : BizActivity() {
      * 1. 从LitePal加载所有PWallet钱包记录
      * 2. 为每个钱包查询Coin.address（链上地址）和聊天地址（PWallet.user）
      * 3. 用聊天地址从 MMKV 缓存中同步读取每个账户的头像和昵称，无需等待异步回调
-     * 4. 点击item时弹出密码验证弹窗，验证通过后解密助记词、派生密钥对、切换登录账户
+     * 4. 点击item时弹出密码验证弹窗，验证通过后解密恢复码、派生密钥对、切换登录账户
      */
     override fun initView() {
         val pWallets = LitePal.findAll<PWallet>()

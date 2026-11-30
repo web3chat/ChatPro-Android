@@ -83,7 +83,7 @@ class ImportAccountActivity : BizActivity() {
 
 
 
-    //助记词开头的模糊匹配：
+    //恢复码开头的模糊匹配：
     fun startsWithWords(prefix: String): List<String> {
         val words = MnemonicUtils.getWords()
         return words.filter { it.startsWith(prefix) }
@@ -153,7 +153,7 @@ class ImportAccountActivity : BizActivity() {
                 val noSpace = text.replace(" ".toRegex(), "")
                 val first = text.substring(0, 1)
                 if (first.matches(ChatConst.REGEX_CHINESE.toRegex())) {
-                    // 如果是中文助记词，则需要添加空格
+                    // 如果是中文恢复码，则需要添加空格
                     val sb = StringBuilder()
                     for (i in noSpace.indices) {
                         sb.append(noSpace[i])
@@ -173,7 +173,7 @@ class ImportAccountActivity : BizActivity() {
             val walletPassword = binding.etWalletPassword.text.toString()
             val walletPasswordAgain = binding.etWalletPasswordAgain.text.toString()
             if (mnem.isEmpty()) {
-                toast("请输入助记词")
+                toast("请输入恢复码")
                 return@setOnClickListener
             }
             if (walletPassword.isEmpty() || walletPasswordAgain.isEmpty()) {

@@ -30,7 +30,7 @@ class SetEncryptPasswordDialogFragment : PasswordVerifyFragment() {
 
     /**
      * 0：不显示导出弹窗
-     * 1：导出助记词
+     * 1：导出恢复码
      * 2：导出私钥
      */
     @JvmField

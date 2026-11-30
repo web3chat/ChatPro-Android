@@ -12,7 +12,7 @@ import com.fzm.chat.router.redpacket.ModuleAsset
 interface WalletService : IProvider {
 
     /**
-     * 导入助记词生成钱包
+     * 导入恢复码生成钱包
      */
     @Throws(Exception::class)
     suspend fun importMnem(user: String, mnem: String, name: String, password: String,phone:String,email:String)

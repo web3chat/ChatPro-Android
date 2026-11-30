@@ -141,7 +141,7 @@ class QrLoginActivity : BizActivity() {
     }
 
     private fun doConfirm(mnem: String?) {
-        // 优先使用本地保存的私钥，缺失时用助记词推导
+        // 优先使用本地保存的私钥，缺失时用恢复码推导
         val preference = UserPreference.getInstance()
         var privateKey = preference.PRI_KEY
         if (privateKey.isEmpty() && !mnem.isNullOrEmpty()) {

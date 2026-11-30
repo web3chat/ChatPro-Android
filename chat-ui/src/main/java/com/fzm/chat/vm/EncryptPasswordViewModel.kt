@@ -114,7 +114,7 @@ class EncryptPasswordViewModel(
     }
 
     /**
-     * 加密后的助记词，公钥上传至服务端
+     * 加密后的恢复码，公钥上传至服务端
      *
      * @param first             第一次输入的密码
      * @param second            第二次确认密码
@@ -188,7 +188,7 @@ class EncryptPasswordViewModel(
     }
 
     /**
-     * 修改密聊密码，重新上传加密后的助记词和公钥
+     * 修改密聊密码，重新上传加密后的恢复码和公钥
      */
     fun changePassword(oldPassword: String, password: String, passwordAgain: String) {
         request<Any> {

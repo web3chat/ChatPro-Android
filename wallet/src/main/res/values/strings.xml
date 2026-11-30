@@ -62,11 +62,11 @@
     <string name="wallet_withdraw_submitted">已提交提币申请，请稍后查看</string>
 
     <!--钱包服务-->
-    <string name="wallet_mnemonic_empty">助记词不能为空</string>
+    <string name="wallet_mnemonic_empty">恢复码不能为空</string>
     <string name="wallet_name_empty">钱包名称不能为空</string>
     <string name="wallet_password_empty">钱包密码不能为空</string>
-    <string name="wallet_mnemonic_not_exist">助记词不存在</string>
-    <string name="wallet_mnemonic_duplicate">助记词重复</string>
+    <string name="wallet_mnemonic_not_exist">恢复码不存在</string>
+    <string name="wallet_mnemonic_duplicate">恢复码重复</string>
     <string name="wallet_password_error">密码输入错误</string>
     <string name="wallet_private_key_fail">私钥获取失败</string>
     <string name="wallet_sign_transaction_fail">签名交易失败</string>

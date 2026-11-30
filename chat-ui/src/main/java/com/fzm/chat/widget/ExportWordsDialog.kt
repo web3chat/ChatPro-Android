@@ -16,12 +16,12 @@ import com.zjy.architecture.ext.toast
 /**
  * @author zhengjy
  * @since 2019/05/24
- * Description:导出助记词/私钥Dialog
+ * Description:导出恢复码/私钥Dialog
  */
 class ExportWordsDialog : Dialog {
 
     /**
-     * 1：助记词
+     * 1：恢复码
      * 2：私钥
      */
     private var mType = 1
@@ -63,7 +63,7 @@ class ExportWordsDialog : Dialog {
             if (mWords.isNotEmpty()) {
                 val first = mWords.substring(0, 1)
                 if (first.matches(ChatConst.REGEX_CHINESE.toRegex())) {
-                    // 如果是中文助记词，则需要添加空格
+                    // 如果是中文恢复码，则需要添加空格
                     val sb = StringBuilder()
                     mWords = mWords.replace(" ", "")
                     for (i in mWords.indices) {

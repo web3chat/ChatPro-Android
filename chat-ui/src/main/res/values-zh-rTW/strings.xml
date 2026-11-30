@@ -378,7 +378,7 @@
     <string name="chat_set_chat_password">請設定密聊密碼</string>
     <string name="chat_input_chat_password">請輸入密聊密碼</string>
     <string name="chat_encrypt_password_hint">8–16位數字、字母或符號組合</string>
-    <!--修改助记词密码-->
+    <!--修改恢复码密码-->
     <string name="chat_title_set_encrypt_password">設定密聊密碼</string>
     <string name="chat_title_encrypt_password">修改密聊密碼</string>
     <string name="chat_tips_old_encrypt_pwd">舊密碼</string>

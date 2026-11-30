@@ -380,7 +380,7 @@
     <string name="chat_set_chat_password">Lütfen gizli sohbet şifresini belirleyin</string>
     <string name="chat_input_chat_password">Lütfen gizli sohbet şifresini girin</string>
     <string name="chat_encrypt_password_hint">8–16 haneli sayı, harf veya sembol kombinasyonu</string>
-    <!--修改助记词密码-->
+    <!--修改恢复码密码-->
     <string name="chat_title_set_encrypt_password">Gizli Sohbet Şifresi Belirle</string>
     <string name="chat_title_encrypt_password">Gizli Sohbet Şifresini Değiştir</string>
     <string name="chat_tips_old_encrypt_pwd">Eski Şifre</string>

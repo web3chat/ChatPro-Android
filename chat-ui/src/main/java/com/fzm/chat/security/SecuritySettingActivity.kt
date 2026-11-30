@@ -98,7 +98,7 @@ class SecuritySettingActivity : BizActivity(), View.OnClickListener {
             binding.llMnem.visibility = View.GONE
         }
         if (W.PHONE_LOGIN_ONLY) {
-            // 上架版：不暴露助记词/S2 导出和收款地址同步入口
+            // 上架版：不暴露恢复码/S2 导出和收款地址同步入口
             binding.llMnem.visibility = View.GONE
             binding.llS2.visibility = View.GONE
             binding.llChainSync.visibility = View.GONE

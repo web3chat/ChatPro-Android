@@ -356,7 +356,7 @@ class BackupViewModel(
     }
 
     /**
-     * 在忘记密码时，先尝试自动恢复助记词
+     * 在忘记密码时，先尝试自动恢复恢复码
      */
     suspend fun tryRecoverMnemonic(account: String, @LocalAccountType type: Int): Boolean {
         loading(true)
@@ -401,7 +401,7 @@ class BackupViewModel(
     }
 
     /**
-     * 快速创建并导入助记词登录，用于在忘记密码的情况下
+     * 快速创建并导入恢复码登录，用于在忘记密码的情况下
      */
     fun autoCreateAndImportMnemonic(account: String) = launch {
         loading(true)

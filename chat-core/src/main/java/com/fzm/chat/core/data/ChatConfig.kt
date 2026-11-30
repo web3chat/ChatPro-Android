@@ -185,8 +185,11 @@ object ChatConfig {
 
     /**
      * 代扣地址私钥
+     *
+     * 上架版不内置：App 侧链上写操作（昵称/头像/收款地址同步）将明确失败，
+     * 代扣必须由服务端使用独立密钥完成，避免热钱包私钥进入安装包。
      */
-    val NO_BALANCE_PRIVATE_KEY = config["NO_BALANCE_PRIVATE_KEY"]
+    val NO_BALANCE_PRIVATE_KEY: String = ""
 
     /**
      * 是否启用消息加密

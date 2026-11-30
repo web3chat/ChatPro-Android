@@ -73,37 +73,37 @@ interface BackupDataSource {
     suspend fun sendEmailCodeV2(email: String, codeType: CodeType): Result<Any>
 
     /**
-     * 获取备份的助记词
+     * 获取备份的恢复码
      */
     suspend fun fetchBackupByPhone(phone: String, code: String): Result<BackupMnemonic>
 
     /**
-     * 获取备份的助记词
+     * 获取备份的恢复码
      */
     suspend fun fetchBackupByEmail(email: String, code: String): Result<BackupMnemonic>
 
     /**
-     * 获取备份的助记词
+     * 获取备份的恢复码
      */
     suspend fun fetchBackupByAddress(): Result<BackupMnemonic>
 
     /**
-     * 绑定手机号，并备份助记词
+     * 绑定手机号，并备份恢复码
      */
     suspend fun bindPhone(phone: String, code: String, mnemonic: String): Result<Any>
 
     /**
-     * 绑定邮箱，并备份助记词
+     * 绑定邮箱，并备份恢复码
      */
     suspend fun bindEmail(email: String, code: String, mnemonic: String): Result<Any>
 
     /**
-     * 绑定手机号，并备份助记词
+     * 绑定手机号，并备份恢复码
      */
     suspend fun bindPhoneV2(phone: String, code: String, mnemonic: String): Result<Any>
 
     /**
-     * 绑定邮箱，并备份助记词
+     * 绑定邮箱，并备份恢复码
      */
     suspend fun bindEmailV2(email: String, code: String, mnemonic: String): Result<Any>
 
@@ -128,7 +128,7 @@ interface BackupDataSource {
     suspend fun emailQuery(email: String): Result<Map<String, *>>
 
     /**
-     * 修改加密助记词
+     * 修改加密恢复码
      */
     suspend fun updateMnemonic(mnemonic: String): Result<Any>
 

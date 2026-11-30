@@ -9,7 +9,7 @@
     <string name="app_tab_account">我的</string>
 
     <string name="app_splash_tips">多中心协作即时通讯\n分布式存储应用</string>
-    <string name="app_skip_bind_tips">您没有备份助记词，可通过绑定手机/邮箱和密聊密码加密上传至官方服务器，提供助记词找回服务。 为了您的账户安全，请务必自行备份或加密上传助记词，也可前往【安全管理】进行操作。</string>
+    <string name="app_skip_bind_tips">您没有备份恢复码，可通过绑定手机/邮箱和密聊密码加密上传至官方服务器，提供恢复码找回服务。 为了您的账户安全，请务必自行备份或加密上传恢复码，也可前往【安全管理】进行操作。</string>
     <string name="app_skip_bind_phone">绑定手机</string>
     <string name="app_skip_bind_email">绑定邮箱</string>
 
@@ -21,7 +21,7 @@
     <string name="app_ai_qa_hint">输入你的问题…</string>
 
     <!--AI问题库（与 ChatPro 功能相关的引导问题）-->
-    <string name="app_ai_question1">如何备份助记词？</string>
+    <string name="app_ai_question1">如何备份恢复码？</string>
     <string name="app_ai_question2">怎么给好友转账？</string>
     <string name="app_ai_question3">密聊和普通聊天有什么区别？</string>
     <string name="app_ai_question4">如何创建群聊？</string>

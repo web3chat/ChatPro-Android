@@ -93,7 +93,7 @@ class UserPreference(internal val id: String?) : Preference {
     }
 
     /**
-     * 用户助记词
+     * 用户恢复码
      */
     var MNEMONIC_WORDS by PreferenceDelegate(PREF_MNEMONIC_WORDS, "", sp, true)
 
@@ -180,7 +180,7 @@ class UserPreference(internal val id: String?) : Preference {
     /**
      * 红包合约用的 EVM（0x）地址
      *
-     * 领/发红包时用助记词派生（BIP44 m/44'/60'/0'/0/0），当时用户输过密码所以能拿到助记词；
+     * 领/发红包时用恢复码派生（BIP44 m/44'/60'/0'/0/0），当时用户输过密码所以能拿到恢复码；
      * 但红包记录页不能弹密码，若用户设了密聊密码，[getMnemonicStringWithDefaultPwd] 会失败，
      * 只能靠这里缓存的地址 + 钱包已落库的 Coin 地址兜底。
      */
@@ -251,7 +251,7 @@ class UserPreference(internal val id: String?) : Preference {
     }
 
     /**
-     * 用户是否已设置助记词密码
+     * 用户是否已设置恢复码密码
      */
     fun hasChatPassword(): Boolean {
         return HAS_CHAT_KEY_PWD

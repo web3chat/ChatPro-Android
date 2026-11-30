@@ -107,7 +107,7 @@ class LoginActivity : BizActivity() {
                 return@observe
             }
             if (it.mnemonic.isNullOrEmpty()) {
-                // 正常情况下不会进入这里，因为fetch之前已经确认过存在备份的助记词
+                // 正常情况下不会进入这里，因为fetch之前已经确认过存在备份的恢复码
                 val dialog = EasyDialog.Builder()
                     .setHeaderTitle(getString(R.string.biz_tips))
                     .setBottomLeftText(getString(R.string.chat_login_create_account))
@@ -128,7 +128,7 @@ class LoginActivity : BizActivity() {
             } else {
                 lifecycleScope.launch {
                     if (viewModel.autoImportMnemonic(it.mnemonic ?: "", "hz123456")) {
-                        // 先尝试使用固定密码解密助记词
+                        // 先尝试使用固定密码解密恢复码
                         autoBindPhoneToAccount()
                         ARouter.getInstance().build(AppModule.MAIN).navigation()
                         dismiss()
@@ -142,7 +142,7 @@ class LoginActivity : BizActivity() {
                                 "loginType" to loginType
                             )
                         )
-                        // 用户手动输入密码解密助记词
+                        // 用户手动输入密码解密恢复码
                         dialog?.show(supportFragmentManager, "DECRYPT_MNEMONIC")
                     }
                 }

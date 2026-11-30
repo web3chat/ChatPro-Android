@@ -417,7 +417,7 @@ class RedPacketViewModel(
     /**
      * 当前钱包可能用于匹配 Claimed 日志里 `user` 的 EVM 地址（小写）。
      * 1) 领/发红包时用过的地址（[UserPreference.RED_PACKET_EVM_ADDRESS]，最准）
-     * 2) 默认密码下的助记词派生（与发红包/领红包交易一致）
+     * 2) 默认密码下的恢复码派生（与发红包/领红包交易一致）
      * 3) 若用户仅设置了密聊密码、[UserPreference.getMnemonicStringWithDefaultPwd] 为空，则从钱包已落库的 Coin 中取 0x 地址（与 Dapp/钱包展示一致）
      */
     private suspend fun candidateEvmAddressesForCurrentWallet(): List<String> {
@@ -704,7 +704,7 @@ class RedPacketViewModel(
     /**
      * 查询「我」参与（收到/发出）的红包 id 列表
      *
-     * ⚠️ 当前钱包可能有多个 0x 地址（助记词派生 + 钱包已落库的 Coin 地址），领红包、
+     * ⚠️ 当前钱包可能有多个 0x 地址（恢复码派生 + 钱包已落库的 Coin 地址），领红包、
      * 发红包用的可能是其中任意一个。只按第一个地址查询会出现「红包确实抢到了，但记录页为空」，
      * 所以这里按所有候选地址查询后合并去重。
      *
@@ -1067,7 +1067,7 @@ class RedPacketViewModel(
             try {
                 withContext(Dispatchers.IO) {
                     val mnem = delegate.preference.getMnemonicString(password)
-                        ?: throw Exception("助记词获取失败")
+                        ?: throw Exception("恢复码获取失败")
                     val credentials = deriveEthCredentials(mnem)
                     val web3j = Web3j.build(HttpService(RedPacketConfig.RPC_URL))
                     val packetIdBi = BigInteger(redPacket.packetId.trim())
@@ -1104,7 +1104,7 @@ class RedPacketViewModel(
             try {
                 withContext(Dispatchers.IO) {
                     val mnem = delegate.preference.getMnemonicString(password)
-                        ?: throw Exception("助记词获取失败")
+                        ?: throw Exception("恢复码获取失败")
                     val credentials = deriveEthCredentials(mnem)
                     val web3j = Web3j.build(HttpService(RedPacketConfig.RPC_URL))
                     val packetIdBi = BigInteger(packetId.trim())
@@ -1204,7 +1204,7 @@ class RedPacketViewModel(
     /**
      * 通过EVM智能合约发送红包
      *
-     * @param password     钱包密码，用于解密助记词并派生EVM私钥
+     * @param password     钱包密码，用于解密恢复码并派生EVM私钥
      * @param amount       红包总金额（UI层面的数值，如 1.5）
      * @param packetCount  红包份数
      * @param packetType   红包类型（ChatConst: 0=单人, 1=拼手气, 2=固定金额）
@@ -1243,7 +1243,7 @@ class RedPacketViewModel(
                     }
                     val packetIdStrInner = async(Dispatchers.IO) {
                         val mnem = delegate.preference.getMnemonicString(password)
-                            ?: throw Exception("助记词获取失败")
+                            ?: throw Exception("恢复码获取失败")
                         val credentials = deriveEthCredentials(mnem)
 
                         val web3j = Web3j.build(HttpService(RedPacketConfig.RPC_URL))
@@ -1464,7 +1464,7 @@ class RedPacketViewModel(
     private fun deriveEthCredentials(mnemonic: String): Credentials {
         val priKey = mnemToPrivateKey(mnemonic)
         return Credentials.create(priKey).also { credentials ->
-            // 缓存红包使用的 EVM 地址：记录页不能弹密码、拿不到助记词时靠它匹配「我」的收发记录
+            // 缓存红包使用的 EVM 地址：记录页不能弹密码、拿不到恢复码时靠它匹配「我」的收发记录
             try {
                 delegate.preference.RED_PACKET_EVM_ADDRESS = credentials.address
             } catch (_: Exception) {

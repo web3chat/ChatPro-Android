@@ -86,7 +86,7 @@ class LocalAccountManager(
     }
 
     /**
-     * 使用本地生成的公私钥对，额外备份一份助记词（用于忘记密码时自动恢复）
+     * 使用本地生成的公私钥对，额外备份一份恢复码（用于忘记密码时自动恢复）
      */
     suspend fun backupMnemonic(address: String, privateKey: String, mnemonic: String): Boolean {
         val keypair = generateBackupKeypair() ?: return false
@@ -118,7 +118,7 @@ class LocalAccountManager(
     }
 
     /**
-     * 尝试恢复助记词
+     * 尝试恢复恢复码
      */
     suspend fun tryRecoverMnemonic(account: String, @LocalAccountType type: Int): String? {
         val local = findLocalAccount(account, type) ?: return null
@@ -175,7 +175,7 @@ class LocalAccountManager(
         }
         if (local == null || (addressHash != null && addressHash != local.addressHash)) {
             return if (type == BACKUP_MNEMONIC) {
-                Result.Error(Exception("输入助记词与账户不匹配"))
+                Result.Error(Exception("输入恢复码与账户不匹配"))
             } else {
                 Result.Error(Exception("帐号已换绑，请尝试其他方式验证"))
             }
@@ -218,14 +218,14 @@ class LocalAccountManager(
     }
 
     /**
-     * 通过助记词获取本地登录过的账户
+     * 通过恢复码获取本地登录过的账户
      */
     @Throws(Exception::class)
     private suspend fun getAddressFromMnemonic(mnemonic: String): LocalAccount? {
         val mnemWithSpace = mnemonic.formatMnemonic()
         val hdWallet = withContext(Dispatchers.IO) {
             CipherUtils.getHDWallet(Walletapi.TypeBtyString, mnemWithSpace)
-        } ?: throw Exception("助记词错误")
+        } ?: throw Exception("恢复码错误")
         val address = CipherUtils.pubToAddress(hdWallet.newKeyPub(0))
         return coreDatabase.localAccountDao().getAccountByAddress(address)
     }

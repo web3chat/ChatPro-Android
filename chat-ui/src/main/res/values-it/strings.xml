@@ -380,7 +380,7 @@
     <string name="chat_set_chat_password">Imposta la password chat segreta</string>
     <string name="chat_input_chat_password">Inserisci la password chat segreta</string>
     <string name="chat_encrypt_password_hint">Combinazione di 8-16 cifre, lettere o simboli</string>
-    <!--修改助记词密码-->
+    <!--修改恢复码密码-->
     <string name="chat_title_set_encrypt_password">Imposta password chat segreta</string>
     <string name="chat_title_encrypt_password">Cambia password chat segreta</string>
     <string name="chat_tips_old_encrypt_pwd">Vecchia password</string>

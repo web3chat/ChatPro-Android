@@ -6,6 +6,7 @@ import com.alibaba.android.arouter.facade.annotation.Route
 import com.fzm.chat.W
 import com.fzm.chat.WConfig
 import com.fzm.chat.core.MyWallet
+import com.fzm.chat.core.data.ChatConfig
 import com.fzm.chat.core.repo.ContractRepository
 import com.fzm.chat.core.session.LoginDelegate
 import com.fzm.chat.core.utils.CipherUtils
@@ -138,6 +139,11 @@ class WalletServiceImpl : WalletService {
     }
 
     override suspend fun updateChainAddress(address: Map<String, String>?): String {
+        // App 未内置代扣私钥时无法上链，直接跳过（上架版不再同步收款地址）
+        if (ChatConfig.NO_BALANCE_PRIVATE_KEY.isBlank()) {
+            Log.d("ChainSync", "未配置代扣私钥，跳过收款地址同步")
+            return "ok"
+        }
         val map = if (address.isNullOrEmpty()) {
             runCatching { BWallet.get().getAllCoins() }.getOrElse {
                 Log.e("ChainSync", "读取本地钱包币种失败：${it.message}")
@@ -257,7 +263,7 @@ private val cipCoins = listOf(
 suspend fun importWallet(configuration: WalletC) {
     return with(configuration) {
         if (mnemonic.isNullOrEmpty()) {
-            throw ImportWalletException("助记词不能为空")
+            throw ImportWalletException("恢复码不能为空")
         }
         if (walletName.isNullOrEmpty()) {
             throw ImportWalletException("钱包名称不能为空")
@@ -272,14 +278,14 @@ suspend fun importWallet(configuration: WalletC) {
 
         val hdWallet = withContext(Dispatchers.IO) {
             GoWallet.getHDWallet(Walletapi.TypeBtyString, mnem)
-        } ?: throw ImportWalletException("助记词不存在")
+        } ?: throw ImportWalletException("恢复码不存在")
 
         val pubKey = GoWallet.encodeToStrings(hdWallet.newKeyPub(0))
         val count = LitePal.where("pubkey = ?", pubKey).find<Coin>(true)
 
         if (count.isNotEmpty()) {
             if (count[0].getpWallet().type == PWallet.TYPE_NOMAL) {
-                throw ImportWalletException("助记词重复")
+                throw ImportWalletException("恢复码重复")
             }
         }
         val wallet = PWallet()

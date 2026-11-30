@@ -84,9 +84,9 @@ class ImportLocalAccountActivity : BizActivity() {
             when (view.id) {
                 R.id.rl_mnem -> {
                     val mnemView = LayoutVerifyAddressMnemonicBinding.inflate(layoutInflater)
-                    mnemView.tvAddress.text = "验证地址 ${encryptAddress(item.address)} 的助记词"
+                    mnemView.tvAddress.text = "验证地址 ${encryptAddress(item.address)} 的恢复码"
                     EasyDialog.Builder()
-                        .setHeaderTitle("助记词验证")
+                        .setHeaderTitle("恢复码验证")
                         .setHeaderTitleColor(ResourcesCompat.getColor(resources, R.color.biz_text_grey_dark, null))
                         .setCancelable(false)
                         .setView(mnemView.root)

@@ -380,7 +380,7 @@
     <string name="chat_set_chat_password">비밀 채팅 비밀번호를 설정하세요</string>
     <string name="chat_input_chat_password">비밀 채팅 비밀번호를 입력하세요</string>
     <string name="chat_encrypt_password_hint">8–16자리 숫자, 문자 또는 기호 조합</string>
-    <!--修改助记词密码-->
+    <!--修改恢复码密码-->
     <string name="chat_title_set_encrypt_password">비밀 채팅 비밀번호 설정</string>
     <string name="chat_title_encrypt_password">비밀 채팅 비밀번호 변경</string>
     <string name="chat_tips_old_encrypt_pwd">기존 비밀번호</string>

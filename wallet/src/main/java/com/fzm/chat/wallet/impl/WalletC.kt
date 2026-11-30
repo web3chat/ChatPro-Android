@@ -13,7 +13,7 @@ class WalletC {
     var type: Int = 0
 
     /**
-     * 助记词
+     * 恢复码
      */
     var mnemonic: String? = null
         private set

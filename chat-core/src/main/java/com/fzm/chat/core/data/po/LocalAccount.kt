@@ -46,11 +46,11 @@ data class LocalAccount(
      */
     val email: String?,
     /**
-     * 加密助记词
+     * 加密恢复码
      */
     var encryptMnemonic: String? = null,
     /**
-     * 加密助记词所用的密钥id
+     * 加密恢复码所用的密钥id
      */
     var encryptKeyId: Long = 0L
 ) : Serializable {

@@ -380,7 +380,7 @@
     <string name="chat_set_chat_password">Harap atur kata sandi obrolan rahasia</string>
     <string name="chat_input_chat_password">Masukkan kata sandi obrolan rahasia</string>
     <string name="chat_encrypt_password_hint">Kombinasi 8–16 karakter angka, huruf, atau simbol</string>
-    <!--修改助记词密码-->
+    <!--修改恢复码密码-->
     <string name="chat_title_set_encrypt_password">Atur Kata Sandi Obrolan Rahasia</string>
     <string name="chat_title_encrypt_password">Ubah Kata Sandi Obrolan Rahasia</string>
     <string name="chat_tips_old_encrypt_pwd">Kata Sandi Lama</string>

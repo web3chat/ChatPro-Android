@@ -75,7 +75,7 @@ interface LoginDelegate {
     /**
      * 登录成功之后设置公私钥对和地址，获取用户信息
      *
-     * @param mnemonic  助记词，中文助记词需要用空格隔开
+     * @param mnemonic  恢复码，中文恢复码需要用空格隔开
      */
 
     suspend fun loginSuspend(

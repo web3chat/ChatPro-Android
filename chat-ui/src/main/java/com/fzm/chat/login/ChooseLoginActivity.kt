@@ -53,7 +53,7 @@ class ChooseLoginActivity : BizActivity(), View.OnClickListener {
             toast("登录失效，请重新登录")
         }
         if (W.PHONE_LOGIN_ONLY) {
-            // 手机号登录版本：首页不展示创建/导入助记词，也不展示本地钱包账号管理
+            // 手机号登录版本：首页不展示创建/导入恢复码，也不展示本地钱包账号管理
             binding.llMnemonic.visibility = View.GONE
             binding.tvAccountManager.visibility = View.GONE
             binding.tvLoginHint.text = getString(R.string.login_use_phone)

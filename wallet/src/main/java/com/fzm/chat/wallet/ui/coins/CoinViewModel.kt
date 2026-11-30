@@ -164,7 +164,7 @@ class CoinViewModel(private val delegate: LoginDelegate) : LoadingViewModel() {
             return
         }
 
-        // 用钱包助记词为该币派生链地址（与转账/导入钱包同源）
+        // 用钱包恢复码为该币派生链地址（与转账/导入钱包同源）
         val result = MnemonicManager.checkPassword(password)
         if (!result) {
             throw Exception("密码错误")

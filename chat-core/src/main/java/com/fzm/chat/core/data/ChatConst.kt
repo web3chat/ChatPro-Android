@@ -77,12 +77,12 @@ object ChatConst {
         const val ENCRYPT_ERROR = 1001
 
         /**
-         * 创建助记词失败
+         * 创建恢复码失败
          */
         const val CREATE_WORDS_ERROR = 1002
 
         /**
-         * 保存助记词失败
+         * 保存恢复码失败
          */
         const val SAVE_WORDS_ERROR = 1003
     }

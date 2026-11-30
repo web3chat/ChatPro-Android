@@ -69,7 +69,7 @@ class GoWallet {
 
 
         /**
-         *  创建助记词
+         *  创建恢复码
          * @param mnemLangType Int  1 中文  2 英文
          * @return String
          */
@@ -96,7 +96,7 @@ class GoWallet {
         /**
          *
          * @param chain String   主链
-         * @param mnem String    助记词
+         * @param mnem String    恢复码
          * @return HDWallet?
          */
         @JvmStatic
