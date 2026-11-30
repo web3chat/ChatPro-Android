@@ -38,6 +38,7 @@ import com.forjrking.lubankt.Luban
 import com.fzm.arch.connection.socket.ConnectionManager
 import com.fzm.arch.connection.utils.urlKey
 import com.fzm.chat.R
+import com.fzm.chat.W
 import com.fzm.chat.adapter.DialogOption
 import com.fzm.chat.adapter.DialogOptionAdapter
 import com.fzm.chat.animation.RootViewDeferringInsetsCallback
@@ -1608,6 +1609,7 @@ class ChatActivity : BizActivity(), KeyboardHeightObserver, ChatInputView.IChatI
     }
 
     override fun onTransfer(view: View, transferType: Int) {
+        if (W.PHONE_LOGIN_ONLY) return
         if (viewModel.isBurnMode()) {
             toast(R.string.chat_tips_burn_type_denied)
             return
@@ -1621,6 +1623,7 @@ class ChatActivity : BizActivity(), KeyboardHeightObserver, ChatInputView.IChatI
     }
 
     override fun onRedPacket(view: View) {
+        if (W.PHONE_LOGIN_ONLY) return
         if (viewModel.isBurnMode()) {
             toast(R.string.chat_tips_burn_type_denied)
             return
@@ -2092,6 +2095,10 @@ class ChatActivity : BizActivity(), KeyboardHeightObserver, ChatInputView.IChatI
                     }
                 }
                 Biz.MsgType.Transfer -> {
+                    if (W.PHONE_LOGIN_ONLY) {
+                        toast("该消息类型已停用")
+                        return
+                    }
                     if (message.msg.txStatus == SimpleTx.PENDING) {
                         toast("查询中...")
                         return
@@ -2115,6 +2122,10 @@ class ChatActivity : BizActivity(), KeyboardHeightObserver, ChatInputView.IChatI
                         .navigation()
                 }
                 Biz.MsgType.RedPacket -> {
+                    if (W.PHONE_LOGIN_ONLY) {
+                        toast("该消息类型已停用")
+                        return
+                    }
                     message.msg.packetId?.also { packetId ->
                         if (channelType == ChatConst.GROUP_CHANNEL) {
                             openRedPacket(packetId, message)

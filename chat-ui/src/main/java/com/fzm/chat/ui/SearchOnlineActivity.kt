@@ -9,6 +9,7 @@ import com.alibaba.android.arouter.launcher.ARouter
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.viewholder.BaseViewHolder
 import com.fzm.chat.R
+import com.fzm.chat.W
 import com.fzm.chat.biz.base.BizActivity
 import com.fzm.chat.core.session.LoginDelegate
 import com.fzm.chat.databinding.ActivitySearchOnlineBinding
@@ -89,13 +90,19 @@ class SearchOnlineActivity : BizActivity() {
                 getString(R.string.chat_action_search_scan_tips),
                 MainModule.QR_SCAN to null
             ),
-            SearchOptionBean(
-                R.drawable.ic_search_import_friends,
-                getString(R.string.chat_action_search_import_friends),
-                getString(R.string.chat_action_search_import_friends_tips),
-                MainModule.IMPORT_LOCAL_ACCOUNT to null
-            ),
-        )
+        ).apply {
+            // 上架版不提供从本地助记词账户导入好友的入口
+            if (!W.PHONE_LOGIN_ONLY) {
+                add(
+                    SearchOptionBean(
+                        R.drawable.ic_search_import_friends,
+                        getString(R.string.chat_action_search_import_friends),
+                        getString(R.string.chat_action_search_import_friends_tips),
+                        MainModule.IMPORT_LOCAL_ACCOUNT to null
+                    )
+                )
+            }
+        }
     }
 
     data class SearchOptionBean(

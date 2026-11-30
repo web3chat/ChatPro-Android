@@ -150,20 +150,14 @@ class ChatText(listener: ChatMessageClickListener) : ChatBaseItem(listener) {
                     android.util.Log.e("ChatText", "打开通话链接失败：${e.message}", e)
                 }
             }
+            // 上架版不内置 DApp 钱包浏览器，聊天中的链接交给系统浏览器打开
             try {
-                // 与发现页「输入网址打开」同一个页面（DappActivity：注入 window.ethereum，可直接连接钱包）
-                ARouter.getInstance().build(MainModule.APP_DAPP)
-                    .withString(MainModule.PARAM_URL, url)
-                    .navigation(context)
-            } catch (e: Exception) {
-                try {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                    if (context !is Activity) {
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    context.startActivity(intent)
-                } catch (ignore: Exception) {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                if (context !is Activity) {
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
+                context.startActivity(intent)
+            } catch (ignore: Exception) {
             }
         }
 

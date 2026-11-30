@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.viewholder.BaseViewHolder
 import com.fzm.chat.R
+import com.fzm.chat.W
 import com.fzm.chat.animation.ControlFocusInsetsAnimationCallback
 import com.fzm.chat.biz.base.FunctionModules
 import com.fzm.chat.biz.base.enableRedPacket
@@ -89,26 +90,29 @@ class ChatInputView : LinearLayout, View.OnClickListener, AtTextChangeListener {
                         R.string.chat_tips_input_snap_msg
                     ) { mIChatInputView?.onSnapChat(it) })
                 //add(MsgTypeItem(R.mipmap.icon_chat_rtc, R.string.chat_tips_input_rtc) { mIChatInputView?.onStartRtc(it) })
-                if (FunctionModules.enableRedPacket) {
+                // 上架版不提供钱包转账/红包
+                if (!W.PHONE_LOGIN_ONLY && FunctionModules.enableRedPacket) {
                     add(
                         MsgTypeItem(
                             R.mipmap.icon_chat_red_packet,
                             R.string.chat_tips_input_red_packet
                         ) { mIChatInputView?.onRedPacket(it) })
                 }
-                //if (FunctionModules.enableWallet) {
+                if (!W.PHONE_LOGIN_ONLY) {
                     add(
                         MsgTypeItem(
                             R.mipmap.icon_chat_transfer,
                             R.string.chat_tips_input_transfer
                         ) { mIChatInputView?.onTransfer(it, ChatConst.TRANSFER) })
-               // }
+                }
             } else {
-                add(
-                    MsgTypeItem(
-                        R.mipmap.icon_chat_red_packet,
-                        R.string.chat_tips_input_red_packet
-                    ) { mIChatInputView?.onRedPacket(it) })
+                if (!W.PHONE_LOGIN_ONLY) {
+                    add(
+                        MsgTypeItem(
+                            R.mipmap.icon_chat_red_packet,
+                            R.string.chat_tips_input_red_packet
+                        ) { mIChatInputView?.onRedPacket(it) })
+                }
 //                add(
 //                    MsgTypeItem(
 //                        R.mipmap.icon_chat_red_packet,

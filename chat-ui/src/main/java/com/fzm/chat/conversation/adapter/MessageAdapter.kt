@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.DiffUtil
 import com.alibaba.android.arouter.launcher.ARouter
 import com.chad.library.adapter.base.BaseProviderMultiAdapter
 import com.chad.library.adapter.base.module.LoadMoreModule
+import com.fzm.chat.W
 import com.fzm.chat.conversation.adapter.msg.*
 import com.fzm.chat.core.data.ChatConst
 import com.fzm.chat.core.data.bean.getGroupRole
@@ -42,7 +43,8 @@ class MessageAdapter : BaseProviderMultiAdapter<ChatMessage>(), LoadMoreModule {
             // 只有「红包链接卡片」才进红包详情：contactType = -1 的消息由 sendGroupSystem()
             // 创建（contactId 固定 -1），普通个人名片(1)/群名片(2)/团队名片(3) 不能走这里，
             // 否则会先弹红包详情页，再被 ChatActivity 的分发逻辑跳去名片页。
-            if (Biz.MsgType.forNumber(message.msgType) == Biz.MsgType.ContactCard &&
+            if (!W.PHONE_LOGIN_ONLY &&
+                Biz.MsgType.forNumber(message.msgType) == Biz.MsgType.ContactCard &&
                 message.msg.contactType == -1
             ) {
                 ARouter.getInstance()

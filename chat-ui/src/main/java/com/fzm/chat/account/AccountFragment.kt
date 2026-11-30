@@ -89,16 +89,6 @@ class AccountFragment : BizFragment(), View.OnClickListener {
 //        )
 //    }
 
-    private val redPacketModule by lazy {
-        AccountMenuItem(
-            R.mipmap.icon_my_red_packet,
-            getString(R.string.chat_account_menu_red_packet),
-            "",
-            false,
-            RedPacketModule.RED_PACKET_RECORD to null
-        )
-    }
-
     private val viewModel by viewModel<BusinessViewModel>()
 
     private var titleAlpha = 0f
@@ -218,18 +208,6 @@ class AccountFragment : BizFragment(), View.OnClickListener {
         FunctionModules.enableLiveLive.observe(viewLifecycleOwner) {
             binding.ivToLive.setVisible(it)
         }
-        FunctionModules.enableRedPacketLive.observe(viewLifecycleOwner) {
-            if (it) {
-                menus.add(0, redPacketModule)
-                mAdapter.notifyItemInserted(0)
-            } else {
-                val index = menus.indexOf(redPacketModule)
-                if (index != -1) {
-                    menus.removeAt(index)
-                    mAdapter.notifyItemRemoved(index)
-                }
-            }
-        }
         // 模块开关（GET /module/state）在 onResume 中请求：只有「我的」Tab 展示时才发请求
     }
 
@@ -242,6 +220,10 @@ class AccountFragment : BizFragment(), View.OnClickListener {
         binding.tvAddress.setOnClickListener(this)
         binding.ivQrCode.setOnClickListener(this)
         binding.switchAccount.setOnClickListener(this)
+        if (W.PHONE_LOGIN_ONLY) {
+            // 上架版不提供多钱包账户切换
+            binding.switchAccount.visibility = View.GONE
+        }
         binding.exitLogin.setOnClickListener(this)
         binding.ivToLive.setOnClickListener(this)
         binding.nsvContainer.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { _, _, scrollY, _, _ ->
@@ -310,6 +292,7 @@ class AccountFragment : BizFragment(), View.OnClickListener {
             }
 
             R.id.switch_account -> {
+                if (W.PHONE_LOGIN_ONLY) return
                 ARouter.getInstance().build(MainModule.ACCOUNT_MANAGER).navigation()
             }
 

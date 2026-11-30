@@ -47,6 +47,7 @@ import com.alibaba.android.arouter.facade.annotation.Autowired
 import com.alibaba.android.arouter.facade.annotation.Route
 import com.alibaba.android.arouter.launcher.ARouter
 import com.fzm.arch.connection.logic.MessageDispatcher
+import com.fzm.chat.W
 import com.fzm.chat.app.databinding.ActivityMainBinding
 import com.fzm.chat.biz.ai.AppContext
 import com.fzm.chat.biz.ai.ConversationMessage
@@ -122,13 +123,16 @@ class MainActivity : BizActivity() {
     /**
      * 首页所包含的一级Fragment
      */
-    private val fragmentConfig = mutableListOf<Pair<String, Bundle?>>(
-        MainModule.SESSION to null,
-        MainModule.CONTACT to null,
-        MainModule.FIND to null,
-        WalletModule.WALLET to null,
-        MainModule.ACCOUNT to null,
-    )
+    private val fragmentConfig = mutableListOf<Pair<String, Bundle?>>().apply {
+        add(MainModule.SESSION to null)
+        add(MainModule.CONTACT to null)
+        // 上架版（手机号登录）：不展示“发现”（DApp 浏览器）和“钱包”两个一级页面
+        if (!W.PHONE_LOGIN_ONLY) {
+            add(MainModule.FIND to null)
+            add(WalletModule.WALLET to null)
+        }
+        add(MainModule.ACCOUNT to null)
+    }
 
 
     private val otherLoginObserver = Observer<EndPointLoginEvent?> {
@@ -237,14 +241,23 @@ class MainActivity : BizActivity() {
     private var aiIsWaitingReply = false
     /** 默认问题库（仅问题，答案由 DeepSeek 实时生成） */
     private val aiDefaultQuestionPool by lazy {
-        listOf(
-            getString(R.string.app_ai_question1),
-            getString(R.string.app_ai_question2),
-            getString(R.string.app_ai_question3),
-            getString(R.string.app_ai_question4),
-            getString(R.string.app_ai_question5),
-            getString(R.string.app_ai_question6),
-        )
+        if (W.PHONE_LOGIN_ONLY) {
+            // 上架版不展示助记词/转账/红包相关问题
+            listOf(
+                getString(R.string.app_ai_question3),
+                getString(R.string.app_ai_question4),
+                getString(R.string.app_ai_question6),
+            )
+        } else {
+            listOf(
+                getString(R.string.app_ai_question1),
+                getString(R.string.app_ai_question2),
+                getString(R.string.app_ai_question3),
+                getString(R.string.app_ai_question4),
+                getString(R.string.app_ai_question5),
+                getString(R.string.app_ai_question6),
+            )
+        }
     }
     /** 当前默认问题索引 */
     private var aiCurrentQuestionIndex = 0
@@ -308,6 +321,11 @@ class MainActivity : BizActivity() {
     }
 
     override fun initView() {
+        // 上架版：底部只保留 消息/通讯录/我的，移除“发现”和“钱包”Tab
+        if (W.PHONE_LOGIN_ONLY) {
+            binding.bottomNav.menu.removeItem(R.id.tab_find)
+            binding.bottomNav.menu.removeItem(R.id.tab_wallet)
+        }
         // 去掉底部导航选中放大效果：固定 labeled 模式并关闭所有 item 的 shifting（图标/文字选中不上移不放大）
         //binding.bottomNav.labelVisibilityMode = BottomNavigationView.LABEL_VISIBILITY_LABELED
         (binding.bottomNav.getChildAt(0) as? BottomNavigationMenuView)?.let { menuView ->
@@ -464,16 +482,19 @@ class MainActivity : BizActivity() {
         MessageSubscription.setOnShowNotification {
             NotificationHelper.showNotification(it)
         }
-        viewModel.shopModule.observe(this) {
-            if (it) {
-                addShopTab()
+        // 上架版不加载商城/钱包模块 Tab
+        if (!W.PHONE_LOGIN_ONLY) {
+            viewModel.shopModule.observe(this) {
+                if (it) {
+                    addShopTab()
+                }
             }
-        }
-        if (FunctionModules.enableShop) {
-            viewModel.shopModule.value = true
-        }
-        if (FunctionModules.enableWallet) {
-            viewModel.walletModule.value = true
+            if (FunctionModules.enableShop) {
+                viewModel.shopModule.value = true
+            }
+            if (FunctionModules.enableWallet) {
+                viewModel.walletModule.value = true
+            }
         }
         ActivityUtils.addOnAppStateChangedListener(object : ActivityUtils.OnAppStateChangedListener {
             override fun onLeaveApp() {
@@ -491,6 +512,7 @@ class MainActivity : BizActivity() {
     }
 
     private fun addShopTab() {
+        if (W.PHONE_LOGIN_ONLY) return
         binding.bottomNav.menu.add(0, R.id.tab_shop, 3, R.string.app_tab_shop)
             .setIcon(R.drawable.app_tab_shop_selector)
     }
@@ -567,7 +589,8 @@ class MainActivity : BizActivity() {
                         binding.vpMain.setCurrentItem(3, false)
                     }
                     R.id.tab_account -> {
-                        binding.vpMain.setCurrentItem(4, false)
+                        // 上架版没有发现/钱包 Tab，“我的”排在第 3 个
+                        binding.vpMain.setCurrentItem(if (W.PHONE_LOGIN_ONLY) 2 else 4, false)
                     }
                 }
                 return@setOnNavigationItemSelectedListener true
@@ -894,6 +917,10 @@ class MainActivity : BizActivity() {
             hideAiPanel()
             openAiCustomerService()
         }
+        if (W.PHONE_LOGIN_ONLY) {
+            // 上架版不提供依赖 DApp 钱包的智能客服入口
+            aiTvCsEntry?.visibility = View.GONE
+        }
 
         // 遮罩层点击 - 关闭AI面板
         aiMaskView?.setOnClickListener {
@@ -1108,6 +1135,15 @@ class MainActivity : BizActivity() {
      */
     private fun getCurrentPageName(): String {
         val position = binding.vpMain.currentItem
+        // 上架版 fragmentConfig 定义：消息、通讯录、我的
+        if (W.PHONE_LOGIN_ONLY) {
+            return when (position) {
+                0 -> getString(R.string.app_tab_session)
+                1 -> getString(R.string.app_tab_contact)
+                2 -> getString(R.string.app_tab_account)
+                else -> "首页"
+            }
+        }
         // fragmentConfig 定义：消息、通讯录、发现、钱包、我的
         return when {
             viewModel.shopModule.value == true -> when (position) {
