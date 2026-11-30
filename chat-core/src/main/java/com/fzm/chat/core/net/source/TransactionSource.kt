@@ -60,7 +60,7 @@ class TransactionSource(
      * 创建代扣交易
      */
     suspend fun createNoBalanceTx(private: String, txHex: String): Result<String> {
-        // App 不再内置代扣私钥；未配置时直接失败，避免把空私钥发给节点
+        // 未配置代扣私钥时直接失败，避免把空私钥发给节点
         if (private.isBlank()) {
             return Result.Error(ApiException("链上交易功能已停用"))
         }

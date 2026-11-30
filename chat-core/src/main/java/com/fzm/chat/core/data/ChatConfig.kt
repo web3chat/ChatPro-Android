@@ -186,10 +186,10 @@ object ChatConfig {
     /**
      * 代扣地址私钥
      *
-     * 上架版不内置：App 侧链上写操作（昵称/头像/收款地址同步）将明确失败，
-     * 代扣必须由服务端使用独立密钥完成，避免热钱包私钥进入安装包。
+     * 来自本机 chat-pro.properties（不入库）。后续应迁移到服务端代扣，
+     * 避免热钱包私钥进入安装包；当前先恢复 App 内代扣以保证加好友等链上操作可用。
      */
-    val NO_BALANCE_PRIVATE_KEY: String = ""
+    val NO_BALANCE_PRIVATE_KEY = config["NO_BALANCE_PRIVATE_KEY"]
 
     /**
      * 是否启用消息加密

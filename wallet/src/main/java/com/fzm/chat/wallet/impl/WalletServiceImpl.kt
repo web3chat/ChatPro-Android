@@ -139,7 +139,7 @@ class WalletServiceImpl : WalletService {
     }
 
     override suspend fun updateChainAddress(address: Map<String, String>?): String {
-        // App 未内置代扣私钥时无法上链，直接跳过（上架版不再同步收款地址）
+        // 未配置代扣私钥时无法上链，直接跳过收款地址同步
         if (ChatConfig.NO_BALANCE_PRIVATE_KEY.isBlank()) {
             Log.d("ChainSync", "未配置代扣私钥，跳过收款地址同步")
             return "ok"
