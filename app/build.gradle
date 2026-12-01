@@ -34,7 +34,7 @@ android {
             versionCode 1
             versionName "1.0"
             dimension "version"
-            applicationId "com.txchat.im"
+            applicationId "com.tanxin.im"
         }
         cip {
             versionCode 32500
