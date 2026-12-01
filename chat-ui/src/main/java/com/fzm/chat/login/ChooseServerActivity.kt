@@ -5,6 +5,7 @@ import android.view.View
 import com.alibaba.android.arouter.facade.annotation.Route
 import com.alibaba.android.arouter.launcher.ARouter
 import com.fzm.chat.R
+import com.fzm.chat.W
 import com.fzm.chat.biz.base.BizActivity
 import com.fzm.chat.biz.widget.FadePageTransformer
 import com.fzm.chat.core.data.ChatConst
@@ -42,20 +43,33 @@ class ChooseServerActivity : BizActivity(), View.OnClickListener {
     override fun initView() {
         binding.vpServer.apply {
             chat = ServerListFragment.chatList(showTips = true)
-            contract = ServerListFragment.contractList(showTips = true)
-            adapter = ScrollPagerAdapter(
-                supportFragmentManager,
-                listOf(
-                    getString(R.string.chat_title_chat_server),
-                    getString(R.string.chat_title_contract_server)
-                ),
-                listOf(chat, contract)
-            )
+            if (W.PHONE_LOGIN_ONLY) {
+                // 上架版只展示聊天服务
+                adapter = ScrollPagerAdapter(
+                    supportFragmentManager,
+                    listOf(getString(R.string.chat_title_chat_server)),
+                    listOf(chat)
+                )
+            } else {
+                contract = ServerListFragment.contractList(showTips = true)
+                adapter = ScrollPagerAdapter(
+                    supportFragmentManager,
+                    listOf(
+                        getString(R.string.chat_title_chat_server),
+                        getString(R.string.chat_title_contract_server)
+                    ),
+                    listOf(chat, contract)
+                )
+            }
             setPageTransformer(false, FadePageTransformer())
             offscreenPageLimit = 2
         }
-        binding.tabLayout.setViewPager(binding.vpServer)
-        binding.tabLayout.onPageSelected(binding.vpServer.currentItem)
+        if (W.PHONE_LOGIN_ONLY) {
+            binding.tabLayout.visibility = View.GONE
+        } else {
+            binding.tabLayout.setViewPager(binding.vpServer)
+            binding.tabLayout.onPageSelected(binding.vpServer.currentItem)
+        }
     }
 
     override fun initData() {

@@ -906,9 +906,13 @@ class MainActivity : BizActivity() {
         // 设置默认问题
         updateDefaultQuestions()
 
-        // 悬浮按钮点击 - 直接进入 AI 客服（与「发现」页 AI 客服入口完全一致）
+        // 悬浮按钮点击：上架版打开普通 AI 问答面板，不再进入 DApp 浏览器
         fabAiQa?.setOnClickListener {
-            openAiCustomerService()
+            if (W.PHONE_LOGIN_ONLY) {
+                showAiPanel()
+            } else {
+                openAiCustomerService()
+            }
         }
 
         // AI 客服入口：直接用 DApp 浏览器打开 BTY 智能客服（DappActivity 会注入 EIP-1193 钱包，
@@ -993,6 +997,7 @@ class MainActivity : BizActivity() {
      * DappActivity 会注入 window.ethereum，页面里的「连接钱包」可用；不显示标题栏。
      */
     private fun openAiCustomerService() {
+        if (W.PHONE_LOGIN_ONLY) return
         hideAiPanel()
         AiCustomerService.open(this)
     }

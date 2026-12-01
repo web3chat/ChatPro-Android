@@ -5,6 +5,7 @@ import android.graphics.Point
 import android.view.View
 import android.widget.FrameLayout
 import com.fzm.chat.R
+import com.fzm.chat.W
 import com.fzm.chat.databinding.PopupwindowAddServerBinding
 import com.qmuiteam.qmui.widget.popup.QMUIPopup
 import com.zjy.architecture.ext.gone
@@ -30,6 +31,10 @@ class AddServerPopup(
             binding?.addContractServer?.setOnClickListener {
                 listener.onClick(it)
                 popup.dismiss()
+            }
+            if (W.PHONE_LOGIN_ONLY) {
+                // 上架版不展示区块链节点添加入口
+                binding?.addContractServer?.visibility = View.GONE
             }
 
             binding?.root?.layoutParams = FrameLayout.LayoutParams(
