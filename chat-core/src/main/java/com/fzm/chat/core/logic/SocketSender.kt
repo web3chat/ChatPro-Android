@@ -1,6 +1,7 @@
 package com.fzm.chat.core.logic
 
 import chat33.comet.Socket
+import com.fzm.chat.W
 import com.fzm.chat.core.data.ChatConfig
 import com.fzm.chat.core.data.ChatDatabase
 import com.fzm.chat.core.data.ChatDatabaseProvider
@@ -17,6 +18,7 @@ import com.fzm.chat.core.data.ChatConst
 import com.fzm.chat.core.data.bean.getPubKey
 import com.fzm.chat.core.utils.buildProto
 import com.fzm.chat.core.data.msg.SendFailReason
+import com.fzm.chat.core.repo.MessageKeyRepository
 import com.zjy.architecture.util.logD
 import com.zjy.architecture.util.logE
 import dtalk.biz.Biz
@@ -36,7 +38,8 @@ import kotlin.coroutines.resumeWithException
 class SocketSender(
     private val contactManager: ContactManager,
     private val delegate: LoginDelegate,
-    private val manager: ConnectionManager
+    private val manager: ConnectionManager,
+    private val messageKeyRepository: MessageKeyRepository
 ) : Disposable, CoroutineScope {
 
     companion object {
@@ -110,8 +113,15 @@ class SocketSender(
     private suspend fun ChatMessage.buildByteArray(): ByteArray {
         val body = if (ChatConfig.ENCRYPT) {
             if (channelType == ChatConst.PRIVATE_CHANNEL) {
-                val target = contactManager.getUserInfo(contact, true)
-                buildProto(target.getPubKey(), delegate.preference.PRI_KEY)
+                if (W.PHONE_LOGIN_ONLY) {
+                    // 阶段 4：用客户端生成的消息身份密钥加密，与后台托管的链密钥解耦
+                    val myPriv = messageKeyRepository.ownPrivateKey(delegate.preference.ADDRESS)
+                    val targetPub = messageKeyRepository.getEncryptionKey(contact)
+                    buildProto(targetPub, myPriv)
+                } else {
+                    val target = contactManager.getUserInfo(contact, true)
+                    buildProto(target.getPubKey(), delegate.preference.PRI_KEY)
+                }
             } else {
                 val target = contactManager.getGroupInfo(contact)
                 buildProto(target.key)

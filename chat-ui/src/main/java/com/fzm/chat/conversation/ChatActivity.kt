@@ -156,7 +156,13 @@ class ChatActivity : BizActivity(), KeyboardHeightObserver, ChatInputView.IChatI
                 contactServer
             }
             else -> {
-                ""
+                // 上架版联系人没有链上服务器信息，回退到当前聊天服务器
+                if (W.PHONE_LOGIN_ONLY) {
+                    com.fzm.chat.core.data.AppPreference.CHAT_URL
+                        .ifEmpty { ServerManager.defaultChatUrl }
+                } else {
+                    ""
+                }
             }
         }
 

@@ -2,11 +2,13 @@ package com.fzm.chat.vm
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.fzm.chat.W
 import com.fzm.chat.biz.db.AppDatabase
 import com.fzm.chat.biz.db.po.ServerHistory
 import com.fzm.chat.core.data.ChatConst
 import com.fzm.chat.core.data.bean.ServerGroupInfo
 import com.fzm.chat.core.data.bean.ServerNode
+import com.fzm.chat.core.logic.ServerManager
 import com.fzm.chat.core.repo.ContractRepository
 import com.fzm.chat.core.session.LoginDelegate
 import com.fzm.arch.connection.socket.ConnectionManager
@@ -51,10 +53,24 @@ class ServerManageViewModel(
     fun getServerGroupList() {
         request<Unit> {
             onRequest {
-                val list = repository.getServerGroup()
+                val list = if (W.PHONE_LOGIN_ONLY) localServerGroups() else repository.getServerGroup()
                 _serverGroups.value = list
                 Result.Success(Unit)
             }
+        }
+    }
+
+    /** 上架版不查链，直接使用本地保存的聊天服务器列表。 */
+    private suspend fun localServerGroups(): List<ServerGroupInfo> {
+        val list = database.serverHistoryDao().getChatServerHistory().map {
+            ServerGroupInfo(it.id.toString(), 1, it.name, it.address)
+        }
+        if (list.isNotEmpty()) return list
+        val default = ServerManager.defaultChatUrl
+        return if (default.isEmpty()) {
+            listOf()
+        } else {
+            listOf(ServerGroupInfo("default", 1, "default", default))
         }
     }
 
@@ -62,6 +78,10 @@ class ServerManageViewModel(
         request<String> {
             onRequest {
                 database.serverHistoryDao().insert(ServerHistory(name = name, address = address, type = ChatConst.CHAT_SERVER))
+                if (W.PHONE_LOGIN_ONLY) {
+                    // 上架版服务器只存本地，并立即切换到新地址
+                    ServerManager.changeLocalChatServer(address)
+                }
                 repository.modifyServerGroup(listOf(ServerGroupInfo("", 1, name, address)))
             }
             onSuccess {
@@ -74,6 +94,9 @@ class ServerManageViewModel(
     fun deleteServerGroup(id: String) {
         request<String> {
             onRequest {
+                if (W.PHONE_LOGIN_ONLY) {
+                    id.toIntOrNull()?.also { database.serverHistoryDao().delete(it) }
+                }
                 repository.modifyServerGroup(listOf(ServerGroupInfo(id, 2, "", "")))
             }
             onSuccess {
@@ -87,6 +110,10 @@ class ServerManageViewModel(
         request<String> {
             onRequest {
                 database.serverHistoryDao().insert(ServerHistory(name = name, address = address, type = ChatConst.CHAT_SERVER))
+                if (W.PHONE_LOGIN_ONLY) {
+                    // 上架版服务器只存本地，并立即切换到新地址
+                    ServerManager.changeLocalChatServer(address)
+                }
                 repository.modifyServerGroup(listOf(ServerGroupInfo(id, 3, name, address)))
             }
             onSuccess {

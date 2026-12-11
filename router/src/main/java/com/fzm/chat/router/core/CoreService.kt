@@ -38,4 +38,10 @@ interface CoreService : IProvider {
      * 检查消息service是否启动
      */
     fun checkService()
+
+    /**
+     * 中心化托管登录：用当前 token 向后台刷新认证 token（120 秒有效）。
+     * @return 是否刷新成功
+     */
+    suspend fun refreshHostedToken(): Boolean
 }

@@ -123,10 +123,31 @@ dependencies {
     kapt deps.arouter.compiler
 
     implementation 'com.qmuiteam:qmui:1.4.4'
+    // 聊天本地缓存（商店包不加载钱包 SDK，需要显式初始化 MMKV）
+    implementation 'com.tencent:mmkv-static:1.2.10'
 
     // DeepSeek AI
     implementation deps.okhttp.okhttp3
 
     //debugImplementation deps.leak_canary
     debugImplementation deps.db_glance
+}
+
+// 商店包发布前校验：禁止把链代扣私钥打进安装包（Web3 渠道包不受影响）
+tasks.configureEach { task ->
+    if (task.name == 'assembleChatphoneRelease' || task.name == 'bundleChatphoneRelease') {
+        task.doFirst {
+            def props = file('../chat-core/src/main/assets/chat-pro.properties')
+            if (props.exists()) {
+                props.eachLine { line ->
+                    def text = line.trim()
+                    if (text.startsWith('NO_BALANCE_PRIVATE_KEY=') &&
+                            text.substring('NO_BALANCE_PRIVATE_KEY='.length()).trim()) {
+                        throw new GradleException(
+                                '商店包禁止打包链私钥：请清空 chat-core/src/main/assets/chat-pro.properties 中的 NO_BALANCE_PRIVATE_KEY')
+                    }
+                }
+            }
+        }
+    }
 }

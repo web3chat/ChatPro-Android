@@ -1,5 +1,6 @@
 package com.fzm.chat.core.data.model
 
+import com.fzm.chat.W
 import com.fzm.chat.core.R
 import com.fzm.chat.core.data.ChatConst
 import com.fzm.chat.core.data.po.MessageContent
@@ -103,8 +104,12 @@ fun RecentLog.getContent(): String {
         } else {
             context.getString(R.string.core_msg_type9_2)
         }
-        Biz.MsgType.Transfer -> context.getString(R.string.core_msg_type10)
-        Biz.MsgType.RedPacket -> context.getString(R.string.core_msg_type12)
+        Biz.MsgType.Transfer ->
+            if (W.PHONE_LOGIN_ONLY) context.getString(R.string.core_msg_type_unknown)
+            else context.getString(R.string.core_msg_type10)
+        Biz.MsgType.RedPacket ->
+            if (W.PHONE_LOGIN_ONLY) context.getString(R.string.core_msg_type_unknown)
+            else context.getString(R.string.core_msg_type12)
         Biz.MsgType.ContactCard -> {
             when (msg.contactType) {
                 1 -> context.getString(R.string.core_msg_type13_1)

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.*
 import com.alibaba.android.arouter.launcher.ARouter
 import com.fzm.arch.connection.logic.MessageDispatcher
+import com.fzm.chat.W
 import com.fzm.chat.core.backup.LocalAccountManager
 import com.fzm.chat.core.data.AppPreference
 import com.fzm.chat.core.data.bean.ChatQuery
@@ -11,6 +12,8 @@ import com.fzm.chat.core.data.bean.Field
 import com.fzm.chat.core.data.bean.Server
 import com.fzm.chat.core.logic.MessageSender
 import com.fzm.chat.core.media.DownloadManager2
+import com.fzm.chat.core.repo.BackupRepository
+import com.fzm.chat.core.repo.MessageKeyRepository
 import com.fzm.chat.core.rtc.calling.RTCCalling
 import com.fzm.chat.core.rtc.data.isOnCalling
 import com.fzm.chat.core.rtc.data.isWaiting
@@ -104,6 +107,12 @@ interface LoginDelegate {
     )
 
     /**
+     * 中心化托管登录：只使用服务端返回的链地址与认证 token，App 不持有助记词/私钥。
+     * 链地址即账号 ID（类似微信号）。
+     */
+    suspend fun loginWithHostedAccount(address: String, token: String, nickname: String = "")
+
+    /**
      * 注销操作
      */
     fun performLogout()
@@ -164,8 +173,11 @@ class LoginDelegateImpl(
     private val dispatcher by rootScope.inject<MessageDispatcher>()
     private val messageManager by rootScope.inject<MessageSender>()
     private val rtcCall by rootScope.inject<RTCCalling>()
+    private val backupRepository by rootScope.inject<BackupRepository>()
+    private val messageKeyRepository by rootScope.inject<MessageKeyRepository>()
 
     private var autoLogin = true
+    private var hostedTokenJob: Job? = null
 
     override val coroutineContext: CoroutineContext
         get() = SupervisorJob() + Dispatchers.Main.immediate
@@ -179,10 +191,23 @@ class LoginDelegateImpl(
             }
         }.distinctUntilChanged())
         if (AppPreference.ADDRESS.isNotEmpty()) {
-            // 如果一开始就登录了，则更新用户信息
-            repository.getUserInfo(AppPreference.ADDRESS, preference.PUB_KEY, chatQuery)
+            // 中心化托管登录没有本地私钥，跳过链上用户信息查询
+            if (!W.PHONE_LOGIN_ONLY) {
+                repository.getUserInfo(AppPreference.ADDRESS, preference.PUB_KEY, chatQuery)
+            }
             coreService?.checkService()
             _loginEvent.value = true
+            if (W.PHONE_LOGIN_ONLY) {
+                // 修复历史版本托管账号 per-account 地址为空的问题
+                if (preference.ADDRESS.isEmpty()) {
+                    preference.ADDRESS = AppPreference.ADDRESS
+                }
+                startHostedTokenRefresh()
+                // 冷启动时把服务端 DB 里的昵称/头像同步到本地
+                launch { syncHostedProfile() }
+                // 确保本设备的消息身份公钥已注册（私钥不上传）
+                launch { syncHostedMessageKey() }
+            }
         }
     }
 
@@ -374,6 +399,95 @@ class LoginDelegateImpl(
         syncChainAddress()
     }
 
+    override suspend fun loginWithHostedAccount(address: String, token: String, nickname: String) {
+        Log.d("HostedLogin", "start address=$address tokenLen=${token.length}")
+        autoLogin = false
+        SessionKeyCache.clear()
+        UserPreference.init(address)
+        // 托管登录没有本地密钥，不会走 saveDHKeyPairAndAddress；这里补写地址，
+        // 否则 preference.ADDRESS 为空，发送消息时取不到本机消息私钥。
+        preference.ADDRESS = address
+        // 先落地址与 token，再做本地资料写入：避免资料写入期间 Activity 结束导致协程被取消、
+        // 登录状态没有保存，从而被 LoginInterceptor 误判未登录。
+        AppPreference.ADDRESS = address
+        AppPreference.HOSTED_TOKEN = token
+        AppPreference.HOSTED_TOKEN_AT = System.currentTimeMillis()
+        _loginEvent.value = true
+        coreService?.checkService()
+        startHostedTokenRefresh()
+        launch { syncHostedMessageKey() }
+        Log.d("HostedLogin", "login state saved, isLogin=${isLogin()}")
+        launch {
+            try {
+                // 登录后先拉一次服务端资料，避免客户端把昵称覆盖成地址
+                val profile = backupRepository.getProfile().dataOrNull()?.profile
+                val fallbackNick = nickname.ifEmpty { hostedDefaultNickname(address) }
+                val nick = profile?.nickname?.ifEmpty { fallbackNick } ?: fallbackNick
+                withContext(Dispatchers.IO) {
+                    // 托管登录不保存助记词/私钥
+                    preference.clear()
+                    repository.updateUserInfo(
+                        UserInfo.Builder(address)
+                            .setNickname(nick)
+                            .setAvatar(profile?.avatar ?: "")
+                            .build()
+                    )
+                }
+                Log.d("HostedLogin", "local user info saved")
+            } catch (e: Exception) {
+                Log.e("HostedLogin", "save local user info failed", e)
+            }
+        }
+    }
+
+    /** 阶段 4：确保本设备的消息身份公钥已注册到后台（私钥只在设备安全存储）。 */
+    private suspend fun syncHostedMessageKey() {
+        runCatching {
+            val address = AppPreference.ADDRESS
+            if (address.isEmpty()) return@runCatching
+            val ok = messageKeyRepository.ensureOwnKeyRegistered(address, AppPreference.uuid)
+            Log.d("HostedLogin", "message key registered=$ok")
+        }.onFailure {
+            Log.w("HostedLogin", "register message key failed: ${it.message}")
+        }
+    }
+
+    /** 拉取服务端（DB 权威）的本人资料并写入本地 Room，供「我的」等页面展示。 */
+    private suspend fun syncHostedProfile() {
+        runCatching {
+            val address = AppPreference.ADDRESS
+            if (address.isEmpty()) return@runCatching
+            val profile = backupRepository.getProfile().dataOrNull()?.profile ?: return@runCatching
+            val nick = profile.nickname?.ifEmpty { hostedDefaultNickname(address) }
+                ?: hostedDefaultNickname(address)
+            repository.updateUserInfo(
+                UserInfo.Builder(address)
+                    .setNickname(nick)
+                    .setAvatar(profile.avatar ?: "")
+                    .build()
+            )
+        }.onFailure {
+            Log.w("HostedLogin", "sync profile failed: ${it.message}")
+        }
+    }
+
+    private fun startHostedTokenRefresh() {
+        hostedTokenJob?.cancel()
+        hostedTokenJob = launch {
+            // 立即刷新一次：冷启动时本地 token 可能已过期，必须先用旧签名换新 token；
+            // 之后每 90 秒刷新（token 有效期 120 秒）。
+            while (isActive) {
+                coreService?.refreshHostedToken()
+                delay(90_000L)
+            }
+        }
+    }
+
+    private fun stopHostedTokenRefresh() {
+        hostedTokenJob?.cancel()
+        hostedTokenJob = null
+    }
+
     override fun performLogout() {
         launch { logoutSuspend() }
     }
@@ -399,6 +513,9 @@ class LoginDelegateImpl(
         _loginEvent.value = false
         // 退出登录时清掉会话内缓存的密码
         SessionKeyCache.clear()
+        stopHostedTokenRefresh()
+        AppPreference.HOSTED_TOKEN = ""
+        AppPreference.HOSTED_TOKEN_AT = 0L
         DownloadManager2.dispose()
         messageManager.dispose()
         dispatcher.dispose()
@@ -411,6 +528,7 @@ class LoginDelegateImpl(
 
     override fun updateInfo() {
         if (!isLogin()) return
+        if (W.PHONE_LOGIN_ONLY) return
         launch {
             repository.getUserInfo(preference.ADDRESS, preference.PUB_KEY, chatQuery)
         }
@@ -441,12 +559,11 @@ class LoginDelegateImpl(
 
     override fun isLogin(): Boolean {
         val info = current.value
-        // current 是 liveData{} 冷流，冷启动时需要等 Room 查询返回才有首个值，
-        // 在此之前 current.value 为 null，不能当成未登录（LoginInterceptor 据此判断是否跳登录页，
-        // 曾出现“已登录但偶尔跳 ChooseLoginActivity，杀进程重进又正常”的启动竞态）。
-        // 这里用本地地址兜底：ADDRESS 只在登录时写入、登出时同步清空
-        if (info == null) return AppPreference.ADDRESS.isNotEmpty()
-        return info.isLogin()
+        // current 是 liveData{} 冷流，冷启动/刚登录时 Room 查询尚未返回，current.value 可能为
+        // null 或旧账号/EMPTY_USER；ADDRESS 只在登录时写入、登出时同步清空，用它兜底，
+        // 避免刚登录后 LoginInterceptor 误判未登录跳回 ChooseLoginActivity。
+        if (info == null || !info.isLogin()) return AppPreference.ADDRESS.isNotEmpty()
+        return true
     }
 
     override fun hasCompany(): Boolean {
@@ -457,6 +574,13 @@ class LoginDelegateImpl(
         return autoLogin
     }
 }
+
+/**
+ * 托管账号默认昵称：链地址有 34 个字符，超过昵称 20 字符限制，
+ * 用「首 4 + **** + 尾 4」的掩码形式作为默认昵称。
+ */
+fun hostedDefaultNickname(address: String): String =
+    if (address.length >= 8) "${address.take(4)}****${address.takeLast(4)}" else address
 
 fun LoginDelegate.checkLogin(redirect: (() -> Unit)? = null, action: () -> Unit) {
     if (isLogin()) {

@@ -2,6 +2,7 @@ package com.fzm.chat.core.session.data
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.map
+import com.fzm.chat.W
 import com.fzm.chat.core.data.ChatConst
 import com.fzm.chat.core.data.ChatDatabase
 import com.fzm.chat.core.data.ChatDatabaseProvider
@@ -27,6 +28,27 @@ class UserRepository(
     private val dataSource: UserDataSource,
     private val repository: BackupRepository
 ) : UserDataSource by dataSource {
+
+    /**
+     * 托管模式：资料以服务端 DB 为准，昵称/头像调用后端接口（outbox 异步写链）；
+     * 公钥等链上字段没有本地私钥可写，直接视为成功。
+     */
+    override suspend fun setUserInfo(fields: List<Field>): Result<String> {
+        if (W.PHONE_LOGIN_ONLY) {
+            val nickname = fields.firstOrNull { it.name == ChatConst.UserField.NICKNAME }?.value
+            val avatar = fields.firstOrNull { it.name == ChatConst.UserField.AVATAR }?.value
+            if (nickname == null && avatar == null) {
+                return Result.Success("ok")
+            }
+            val result = repository.updateProfile(nickname, avatar)
+            return if (result.isSucceed()) {
+                Result.Success("ok")
+            } else {
+                Result.Error(result.error())
+            }
+        }
+        return dataSource.setUserInfo(fields)
+    }
 
     private val database: ChatDatabase
         get() = ChatDatabaseProvider.provide()

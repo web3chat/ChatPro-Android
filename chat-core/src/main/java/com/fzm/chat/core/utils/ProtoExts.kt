@@ -28,7 +28,8 @@ fun ChatMessage.buildProto(publicKey: String? = null, privateKey: String? = null
             CipherUtils.encrypt(content, publicKey, privateKey)
         }
     } catch (e: Exception) {
-        logD("Encrypt failed! user:$target, pub_key:$publicKey, pri_key:$privateKey")
+        // 不打印私钥等敏感材料
+        logD("Encrypt failed! user:$target")
         content
     }
     return buildInner(type, encrypt)

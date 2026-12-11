@@ -31,6 +31,10 @@ object AppPreference : Preference {
     private const val UUID = "UUID"
     private const val KEYBOARD_HEIGHT = "KEYBOARD_HEIGHT"
 
+    /** 中心化托管登录：服务端下发的 FZM-SIGNATURE 与签发时间（毫秒） */
+    private const val PREF_HOSTED_TOKEN = "HOSTED_TOKEN"
+    private const val PREF_HOSTED_TOKEN_AT = "HOSTED_TOKEN_AT"
+
     private val changeListener = OnSharedPreferenceChangeListener { _, key ->
         when (key) {
             PREF_ADDRESS -> address_.value = ADDRESS
@@ -99,6 +103,16 @@ object AppPreference : Preference {
      * 键盘高度
      */
     var keyboardHeight by PreferenceDelegate(KEYBOARD_HEIGHT, 0, sp)
+
+    /**
+     * 中心化托管登录：服务端签发的认证 token（120 秒有效，定时刷新）
+     */
+    var HOSTED_TOKEN by PreferenceDelegate(PREF_HOSTED_TOKEN, "", sp, true)
+
+    /**
+     * 最近一次获取/刷新 HOSTED_TOKEN 的时间（毫秒）
+     */
+    var HOSTED_TOKEN_AT by PreferenceDelegate(PREF_HOSTED_TOKEN_AT, 0L, sp, true)
 
 
     init {

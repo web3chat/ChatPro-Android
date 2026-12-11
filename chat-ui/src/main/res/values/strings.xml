@@ -27,7 +27,7 @@
 
     <string name="chat_login_tips_agree_protocol">请先勾选协议</string>
     <string name="chat_login_tips_choose_server">请先选择服务器</string>
-    <string name="chat_login_tips_agreement">我已阅读并同意《谈信用户服务协议》</string>
+    <string name="chat_login_tips_agreement">我已阅读并同意《用户服务协议》和《隐私政策》</string>
 
     <string name="chat_login_tips_choose_chat_server">选择接收聊天消息的服务器</string>
     <string name="chat_login_tips_choose_contract_server">选择上传账户信息的区块链节点</string>
@@ -984,5 +984,14 @@
     <string name="square_report_select">请选择</string>
     <string name="square_report_submit">提交举报</string>
     <string name="square_report_submitting">提交中…</string>
+
+    <!-- 上架版（托管账号）退出提示：手机号可直接重新登录 -->
+    <string name="chat_tips_hosted_logout_message">退出后可使用本机手机号和验证码重新登录，是否确定退出该账户</string>
+
+    <!-- 注销账号（PIPL / 应用商店要求） -->
+    <string name="chat_account_menu_delete_account">注销账号</string>
+    <string name="chat_tips_delete_account_confirm">注销后账号资料、好友关系、托管密钥与消息公钥将被删除且无法恢复（链上余额也无法找回）；手机号可重新注册。是否确定注销？</string>
+    <string name="chat_tips_delete_account_success">账号已注销</string>
+    <string name="chat_tips_delete_account_failed">注销失败，请稍后重试</string>
 
 </resources>

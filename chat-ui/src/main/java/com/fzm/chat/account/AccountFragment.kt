@@ -302,13 +302,21 @@ class AccountFragment : BizFragment(), View.OnClickListener {
                     .setHeaderTitle(getString(R.string.logout_tip))
                     .setBottomLeftText(getString(R.string.biz_cancel))
                     .setBottomRightText(getString(R.string.biz_confirm))
-                    .setContent(getString(R.string.biz_logout_message))
+                    .setContent(
+                        getString(
+                            if (W.PHONE_LOGIN_ONLY) R.string.chat_tips_hosted_logout_message
+                            else R.string.biz_logout_message
+                        )
+                    )
                     .setContentColor(Color.RED)
                     .setBottomLeftClickListener(null)
                     .setBottomRightClickListener { dialog ->
                         dialog.dismiss()
                         loginDelegate.performLogout()
-                        LitePal.deleteAll<PWallet>("mnem is null or mnem == ?","")
+                        if (!W.PHONE_LOGIN_ONLY) {
+                            // 上架版不初始化 LitePal/钱包 SDK，也没有本地钱包账户需要清理
+                            LitePal.deleteAll<PWallet>("mnem is null or mnem == ?","")
+                        }
                         activity?.finish()
                         ARouter.getInstance().build(MainModule.CHOOSE_LOGIN).navigation()
 

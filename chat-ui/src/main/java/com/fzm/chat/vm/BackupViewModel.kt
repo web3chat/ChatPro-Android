@@ -14,6 +14,7 @@ import com.fzm.chat.core.data.bean.BackupMnemonic
 import com.fzm.chat.core.data.bean.BindAccount
 import com.fzm.chat.core.data.bean.CheckSE
 import com.fzm.chat.core.data.bean.GetShard
+import com.fzm.chat.core.data.bean.HostedAccount
 import com.fzm.chat.core.data.enum.CodeType
 import com.fzm.chat.core.repo.BackupRepository
 import com.fzm.chat.core.session.LoginDelegate
@@ -53,6 +54,10 @@ class BackupViewModel(
     private val _sendResult by lazy { MutableLiveData<Any>() }
     val sendResult: LiveData<Any>
         get() = _sendResult
+
+    private val _hostedLogin by lazy { MutableLiveData<HostedAccount>() }
+    val hostedLogin: LiveData<HostedAccount>
+        get() = _hostedLogin
 
     private val _storeShard by lazy { MutableLiveData<Any>() }
     val storeShard: LiveData<Any>
@@ -195,6 +200,20 @@ class BackupViewModel(
             }
             onSuccess {
                 _sendResult.value = it
+            }
+        }
+    }
+
+    /**
+     * 中心化托管登录/注册：验证码通过后由后台创建/登录，返回链地址（账号 ID）与认证 token。
+     */
+    fun hostedLogin(phone: String, code: String, area: String = "86") {
+        request<HostedAccount> {
+            onRequest {
+                repository.accountLogin(phone, code, area)
+            }
+            onSuccess {
+                _hostedLogin.value = it
             }
         }
     }

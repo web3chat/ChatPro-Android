@@ -342,6 +342,34 @@
                     android:src="@drawable/ic_item_operation_grey" />
             </LinearLayout>
 
+            <!-- 注销账号（上架版）：PIPL / 应用商店要求 -->
+            <LinearLayout
+                android:id="@+id/ll_delete_account"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="10dp"
+                android:background="@color/white"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="15dp"
+                    android:layout_weight="1"
+                    android:text="@string/chat_account_menu_delete_account"
+                    android:textColor="@color/red_common"
+                    android:textSize="16sp" />
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginEnd="15dp"
+                    android:src="@drawable/ic_item_operation_grey" />
+            </LinearLayout>
+
             <TextView
                 android:layout_width="match_parent"
                 android:visibility="gone"

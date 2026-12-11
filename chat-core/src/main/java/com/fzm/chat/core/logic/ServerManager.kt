@@ -2,6 +2,7 @@ package com.fzm.chat.core.logic
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.fzm.chat.W
 import com.fzm.chat.core.data.AppPreference
 import com.fzm.chat.core.data.ChatConst
 import com.fzm.chat.core.utils.toHttpUrl
@@ -48,12 +49,19 @@ object ServerManager {
         if (shop.isNotEmpty()) {
             changeShopServer(shop)
         }
-        if (contract.isNotEmpty() && chat.isNotEmpty()) {
-            changeContractServer(contract)
+        // 聊天服务器独立恢复：上架版没有合约服务器，之前必须两者都有才恢复聊天地址，
+        // 会导致商店包重启后聊天域名没有配置。
+        if (chat.isNotEmpty()) {
             changeLocalChatServer(chat)
-            return true
         }
-        return false
+        if (contract.isNotEmpty()) {
+            changeContractServer(contract)
+        }
+        return if (W.PHONE_LOGIN_ONLY) {
+            chat.isNotEmpty()
+        } else {
+            contract.isNotEmpty() && chat.isNotEmpty()
+        }
     }
 
     /**
@@ -137,6 +145,11 @@ object ServerManager {
      * 是否具备使用app的条件
      */
     fun isOnline(): Boolean {
-        return contractUrl.isNotEmpty() && localChatUrl.isNotEmpty()
+        // 上架版不连合约服务器，选中聊天服务器即可登录
+        return if (W.PHONE_LOGIN_ONLY) {
+            localChatUrl.isNotEmpty()
+        } else {
+            contractUrl.isNotEmpty() && localChatUrl.isNotEmpty()
+        }
     }
 }

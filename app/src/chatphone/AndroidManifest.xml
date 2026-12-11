@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      商店包权限收敛：
+      - READ_PHONE_STATE：应用代码未使用，仅第三方 SDK 声明，移除降低审核风险；
+      - READ_LOGS：普通应用不可申请，移除；
+      - REQUEST_INSTALL_PACKAGES：商店包不自行安装 APK，更新走应用商店。
+    -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_LOGS" tools:node="remove" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.GET_TASKS" tools:node="remove" />
+
+</manifest>

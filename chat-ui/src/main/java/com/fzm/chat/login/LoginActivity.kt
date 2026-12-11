@@ -186,6 +186,21 @@ class LoginActivity : BizActivity() {
         viewModel.bindResult.observe(this) {
             gotoMain()
         }
+        // 中心化托管登录：后台返回链地址（账号 ID）与服务端签发的认证 token
+        viewModel.hostedLogin.observe(this) { result ->
+            val address = result?.chatAddress ?: result?.userId
+            val token = result?.fzmSignature
+            Log.d("HostedLogin", "observer result address=$address tokenLen=${token?.length ?: 0}")
+            if (address.isNullOrEmpty() || token.isNullOrEmpty()) {
+                toast("登录失败，请重试")
+                return@observe
+            }
+            lifecycleScope.launch {
+                viewModel.loginWithHostedAccount(address, token, "")
+                Log.d("HostedLogin", "after login, isLogin=${viewModel.isLogin()}")
+                gotoMain()
+            }
+        }
         viewModel.error.observe(this) { toast(it) }
 
         if (W.PHONE_LOGIN_ONLY) {
@@ -198,6 +213,8 @@ class LoginActivity : BizActivity() {
             binding.llGetS2.visibility = View.GONE
             binding.etS2.visibility = View.GONE
             binding.ivScan.visibility = View.GONE
+            // 中心化托管登录需要验证码；直接展示验证码输入行
+            binding.llGetCode.visible()
             binding.tvTitle.setText(R.string.login_use_phone)
             binding.tvSubTitle.setText(R.string.login_use_phone_tips)
         }
@@ -205,7 +222,10 @@ class LoginActivity : BizActivity() {
 
 
     private fun gotoMain() {
-        autoBindPhoneToAccount()
+        // 托管登录时后台已绑定手机号，无需再走旧绑定接口
+        if (!W.PHONE_LOGIN_ONLY) {
+            autoBindPhoneToAccount()
+        }
         ARouter.getInstance().build(AppModule.MAIN).navigation()
         dismiss()
         finish()
@@ -299,6 +319,11 @@ class LoginActivity : BizActivity() {
         }
         binding.tvGetCode.setOnClickListener {
             if (checkAccount()) {
+                if (W.PHONE_LOGIN_ONLY) {
+                    // 中心化托管登录：验证码用途为 login
+                    viewModel.sendCode(mAccount, loginType, CodeType.LOGIN)
+                    return@setOnClickListener
+                }
                 if (sExists == 1) {
                     viewModel.sendCode(mAccount, loginType, CodeType.GET)
                 } else {
@@ -308,6 +333,17 @@ class LoginActivity : BizActivity() {
             }
         }
         binding.btnLogin.setOnClickListener {
+            if (W.PHONE_LOGIN_ONLY) {
+                // 中心化托管登录：不查 shard、不生成助记词，直接换服务端 token
+                if (checkAccount() && checkCode() && checkServer()) {
+                    viewModel.hostedLogin(
+                        mAccount,
+                        binding.etCode.text.toString().trim(),
+                        "86"
+                    )
+                }
+                return@setOnClickListener
+            }
             Log.v("cc", "sExists = $sExists")
             if (sExists != 0) {
                 if (checkAccount() && checkCode() && checkServer()) {

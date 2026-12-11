@@ -99,6 +99,11 @@ class MessageDispatcher(
         logI("socket 连接成功，开始认证，$url，firstConnect=$firstConnect")
         writer.auth(url, firstConnect)
         postRetryAuth(url, firstConnect)
+        // 退出登录时 executor 会被 shutdown；旧连接池的 socket 可能在新登录后回调 onOpen，
+        // 这里兜底重建，避免 RejectedExecutionException 崩溃。
+        if (!this::executor.isInitialized || executor.isShutdown) {
+            executor = ScheduledThreadPoolExecutor(1, Utils.threadFactory("MessageDispatcher-Ping"))
+        }
         pingFuture[url] = executor.scheduleAtFixedRate(PingRunnable(url), pingIntervalMillis, pingIntervalMillis, TimeUnit.MILLISECONDS)
     }
 

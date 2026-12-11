@@ -57,6 +57,10 @@ class ContactFragment : BizFragment(), View.OnClickListener {
             height = height + BarUtils.getStatusBarHeight(requireContext())
         }
         BarUtils.addPaddingTopEqualStatusBarHeight(requireContext(), binding.rlTitle)
+        if (W.PHONE_LOGIN_ONLY) {
+            // 黑名单尚未接入后端 DB，上架版先隐藏入口（避免触发链上查询）
+            binding.tvBlackList.visibility = View.GONE
+        }
         binding.vpContact.apply {
             val friend = ContactListFragment()
             val group = GroupFragment()

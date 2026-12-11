@@ -16,6 +16,7 @@ import com.alibaba.android.arouter.facade.annotation.Route
 import com.alibaba.android.arouter.launcher.ARouter
 import com.fzm.arch.connection.socket.ConnectionManager
 import com.fzm.arch.connection.utils.urlKey
+import com.fzm.chat.W
 import com.fzm.chat.R
 import com.fzm.chat.biz.base.AppConfig
 import com.fzm.chat.biz.base.BizActivity
@@ -115,6 +116,12 @@ class ContactInfoActivity : BizActivity(), View.OnClickListener {
         }else {
             binding.llRed.visibility = View.GONE
         }
+        if (W.PHONE_LOGIN_ONLY) {
+            // 上架版：不展示转账/红包；黑名单尚未接入后端，隐藏入口避免触发链上查询
+            binding.transfer.visibility = View.GONE
+            binding.llRed.visibility = View.GONE
+            binding.slBlock.visibility = View.GONE
+        }
     }
 
     override fun initData() {
@@ -155,7 +162,7 @@ class ContactInfoActivity : BizActivity(), View.OnClickListener {
                 it.isBlock -> {
                     binding.slFriendSetting.gone()
                     binding.slServerGroup.gone()
-                    binding.slBlock.visible()
+                    binding.slBlock.setVisible(!W.PHONE_LOGIN_ONLY)
                     binding.addFriend.gone()
                     binding.deleteFriend.gone()
                     // 拉黑信息
@@ -167,7 +174,7 @@ class ContactInfoActivity : BizActivity(), View.OnClickListener {
                 else -> {
                     binding.slFriendSetting.visible()
                     binding.slServerGroup.visible()
-                    binding.slBlock.visible()
+                    binding.slBlock.setVisible(!W.PHONE_LOGIN_ONLY)
                     binding.addFriend.setVisible(!it.isFriend)
                     binding.deleteFriend.setVisible(it.isFriend)
                     // 拉黑按钮
@@ -370,14 +377,14 @@ class ContactInfoActivity : BizActivity(), View.OnClickListener {
                 binding.tvAddress.setVisible(info.canAddFriend)
                 binding.slFriendSetting.setVisible(!self && (info.canAddFriend || userInfo.isFriend))
                 binding.slServerGroup.setVisible(!self && (info.canAddFriend || userInfo.isFriend))
-                binding.slBlock.setVisible(!self && (info.canAddFriend || userInfo.isFriend || userInfo.isBlock))
+                binding.slBlock.setVisible(!W.PHONE_LOGIN_ONLY && !self && (info.canAddFriend || userInfo.isFriend || userInfo.isBlock))
                 binding.addFriend.setVisible(!self && !userInfo.isFriend && !userInfo.isBlock && info.canAddFriend)
             } else {
                 // 群主和管理员任何时候都可以添加群成员好友
                 binding.tvAddress.visible()
                 binding.slFriendSetting.setVisible(!self)
                 binding.slServerGroup.setVisible(!self)
-                binding.slBlock.setVisible(!self)
+                binding.slBlock.setVisible(!W.PHONE_LOGIN_ONLY && !self)
                 binding.addFriend.setVisible(
                     !self && !userInfo.isFriend && !userInfo.isBlock
                 )

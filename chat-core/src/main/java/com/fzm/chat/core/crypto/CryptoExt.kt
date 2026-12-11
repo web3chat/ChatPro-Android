@@ -5,9 +5,12 @@ import android.net.Uri
 import android.util.Base64
 import android.util.Log
 import android.webkit.MimeTypeMap
+import com.fzm.chat.W
+import com.fzm.chat.core.data.AppPreference
 import com.fzm.chat.core.data.ChatConst
 import com.fzm.chat.core.data.bean.getPubKey
 import com.fzm.chat.core.data.local.ContactManager
+import com.fzm.chat.core.repo.MessageKeyRepository
 import com.fzm.chat.core.session.LoginDelegate
 import com.fzm.chat.core.utils.CipherUtils
 import com.zjy.architecture.di.rootScope
@@ -73,6 +76,7 @@ private fun generateIV(): ByteArray {
 private suspend fun String.contactKey(): ByteArray? {
     val delegate by rootScope.inject<LoginDelegate>()
     val manager by rootScope.inject<ContactManager>()
+    val messageKeyRepository by rootScope.inject<MessageKeyRepository>()
     return try {
         // 群聊的 target 为纯数字的群号，必须使用群密钥（与 iOS 群聊分支保持一致）；
         // 私聊的 target 为对方地址，使用 DH 会话密钥。
@@ -80,6 +84,15 @@ private suspend fun String.contactKey(): ByteArray? {
             manager.getGroupInfo(this).key
                 ?.takeIf { key -> key.isNotEmpty() && key != ChatConst.INVALID_AES_KEY }
                 ?.hex2Bytes()
+        } else if (W.PHONE_LOGIN_ONLY) {
+            // 阶段 4：文件密钥由客户端消息身份密钥协商，与托管的链密钥解耦
+            val myPriv = messageKeyRepository.ownPrivateKey(AppPreference.ADDRESS)
+            val targetPub = messageKeyRepository.getEncryptionKey(this)
+            if (myPriv.isNullOrEmpty() || targetPub.isNullOrEmpty()) {
+                null
+            } else {
+                CipherUtils.generateDHSessionKey(myPriv, targetPub)
+            }
         } else {
             val contact = manager.getUserInfo(this, true)
             CipherUtils.generateDHSessionKey(delegate.preference.PRI_KEY, contact.getPubKey())

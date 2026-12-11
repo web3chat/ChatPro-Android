@@ -3,6 +3,7 @@ package com.fzm.chat.login
 import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.TextPaint
+import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.text.style.ForegroundColorSpan
 import android.view.View
@@ -12,6 +13,7 @@ import com.alibaba.android.arouter.launcher.ARouter
 import com.fzm.chat.R
 import com.fzm.chat.W
 import com.fzm.chat.biz.base.BizActivity
+import com.fzm.chat.core.data.ChatConfig
 import com.fzm.chat.core.logic.ServerManager
 import com.fzm.chat.core.session.data.UserPreference
 import com.fzm.chat.databinding.ActivityChooseLoginBinding
@@ -48,6 +50,10 @@ class ChooseLoginActivity : BizActivity(), View.OnClickListener {
     override fun initView() {
         ARouter.getInstance().inject(this)
         setAgreementText()
+        // 上架版必须展示并勾选用户协议/隐私政策；其他版本在配置了协议地址时也展示
+        if (W.PHONE_LOGIN_ONLY || ChatConfig.TERMS_URL.isNotEmpty()) {
+            binding.llUserProtocol.visibility = View.VISIBLE
+        }
         viewModel.serverFetchFail.observe(this) { toast(it) }
         if (expired) {
             toast("登录失效，请重新登录")
@@ -113,33 +119,47 @@ class ChooseLoginActivity : BizActivity(), View.OnClickListener {
     private fun setAgreementText() {
         val text = getString(R.string.chat_login_tips_agreement)
         val ssb = SpannableStringBuilder(text)
-        val protocol: ClickableSpan = object : ClickableSpan() {
+        val accent = resources.getColor(R.color.biz_color_accent)
+        bindAgreementLink(ssb, text, "《用户服务协议》", ChatConfig.TERMS_URL, accent)
+        bindAgreementLink(ssb, text, "《隐私政策》", ChatConfig.PRIVACY_URL, accent)
+        binding.tvProtocol.text = ssb
+        binding.tvProtocol.movementMethod = LinkMovementMethod.getInstance()
+        binding.tvProtocol.highlightColor = android.graphics.Color.TRANSPARENT
+    }
+
+    private fun bindAgreementLink(
+        ssb: SpannableStringBuilder,
+        text: String,
+        label: String,
+        url: String,
+        color: Int
+    ) {
+        val start = text.indexOf(label)
+        if (start < 0) return
+        val end = start + label.length
+        val span: ClickableSpan = object : ClickableSpan() {
             override fun onClick(widget: View) {
+                if (url.isEmpty()) return
                 ARouter.getInstance().build(BizModule.WEB_ACTIVITY)
-                    .withString("url", "")
+                    .withString("url", url)
                     .withBoolean("showTitle", true)
                     .navigation()
             }
 
             override fun updateDrawState(ds: TextPaint) {
-                ds.color = ds.linkColor
+                ds.color = color
                 ds.isUnderlineText = false
             }
         }
-        val start = text.indexOfFirst { it == '《' }
-        val end = text.indexOfFirst { it == '》' } + 1
-        val colorSpan = ForegroundColorSpan(resources.getColor(R.color.biz_color_accent))
-        ssb.setSpan(protocol, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        ssb.setSpan(colorSpan, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        //binding.tvProtocol.movementMethod = LinkMovementMethod.getInstance()
-        //binding.tvProtocol.text = ssb
+        ssb.setSpan(span, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        ssb.setSpan(ForegroundColorSpan(color), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     private fun checkPrepared(action: () -> Unit) {
-//        if (!binding.cbAgree.isChecked) {
-//            toast(R.string.chat_login_tips_agree_protocol)
-//            return
-//        }
+        if (binding.llUserProtocol.visibility == View.VISIBLE && !binding.cbAgree.isChecked) {
+            toast(R.string.chat_login_tips_agree_protocol)
+            return
+        }
         if (!ServerManager.isOnline()) {
             toast(R.string.chat_login_tips_choose_server)
             return

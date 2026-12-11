@@ -25,7 +25,8 @@ enum class CodeType(val value: String) {
     //新登录类型
     BACKUP("backup"),
     RESET("reset"),
-    GET("get")
+    GET("get"),
+    LOGIN("login")
 
 
 }

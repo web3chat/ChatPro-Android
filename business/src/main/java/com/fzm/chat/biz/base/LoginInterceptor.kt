@@ -6,6 +6,7 @@ import com.alibaba.android.arouter.facade.annotation.Interceptor
 import com.alibaba.android.arouter.facade.callback.InterceptorCallback
 import com.alibaba.android.arouter.facade.template.IInterceptor
 import com.alibaba.android.arouter.launcher.ARouter
+import com.fzm.chat.W
 import com.fzm.chat.core.data.AppPreference
 import com.fzm.chat.core.session.LoginDelegate
 import com.fzm.chat.router.app.AppModule
@@ -33,6 +34,11 @@ class LoginInterceptor : IInterceptor {
         callback.onContinue(postcard)
         if (postcard.extra == AppConst.NEED_LOGIN) {
             if (delegate.isLogin()) {
+                // 中心化托管登录：App 不持有私钥/公钥，不能再用密钥是否为空判断会话过期
+                if (W.PHONE_LOGIN_ONLY) {
+                    callback.onContinue(postcard)
+                    return
+                }
                 val privateKey = delegate.preference.PRI_KEY
                 val publicKey = delegate.preference.PUB_KEY
                 if (privateKey.isEmpty() || publicKey.isEmpty()) {

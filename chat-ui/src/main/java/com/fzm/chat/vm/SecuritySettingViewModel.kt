@@ -3,6 +3,7 @@ package com.fzm.chat.vm
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.fzm.chat.core.backup.LocalAccountManager
+import com.fzm.chat.core.repo.BackupRepository
 import com.fzm.chat.core.session.LoginDelegate
 import com.zjy.architecture.data.Event
 import com.zjy.architecture.data.IGNORE_ERROR
@@ -20,8 +21,33 @@ import kotlinx.coroutines.withContext
  */
 class SecuritySettingViewModel(
     private val manager: LocalAccountManager,
-    delegate: LoginDelegate
+    delegate: LoginDelegate,
+    private val backupRepository: BackupRepository
 ) : LoadingViewModel(), LoginDelegate by delegate {
+
+    private val _deleteResult by lazy { MutableLiveData<Event<Boolean>>() }
+    val deleteResult: LiveData<Event<Boolean>>
+        get() = _deleteResult
+
+    /** 注销账号（PIPL / 应用商店要求）。 */
+    fun deleteAccount() {
+        request<Unit> {
+            onRequest {
+                val result = backupRepository.deleteAccount()
+                if (result.isSucceed()) {
+                    Result.Success(Unit)
+                } else {
+                    Result.Error(result.error())
+                }
+            }
+            onSuccess {
+                _deleteResult.value = Event(true)
+            }
+            onFail {
+                _deleteResult.value = Event(false)
+            }
+        }
+    }
 
     private val _verified by lazy { MutableLiveData<Event<Boolean>>() }
     val verified: LiveData<Event<Boolean>>

@@ -5,6 +5,14 @@ import com.fzm.chat.core.data.bean.BackupMnemonic
 import com.fzm.chat.core.data.bean.BindAccount
 import com.fzm.chat.core.data.bean.CheckSE
 import com.fzm.chat.core.data.bean.GetShard
+import com.fzm.chat.core.data.bean.FriendAddData
+import com.fzm.chat.core.data.bean.FriendListData
+import com.fzm.chat.core.data.bean.FriendSearchData
+import com.fzm.chat.core.data.bean.HostedAccount
+import com.fzm.chat.core.data.bean.HostedAuthToken
+import com.fzm.chat.core.data.bean.MessageKeyData
+import com.fzm.chat.core.data.bean.MessageKeyRegisterData
+import com.fzm.chat.core.data.bean.ProfileData
 import com.zjy.architecture.net.HttpResult
 import me.jessyan.retrofiturlmanager.RetrofitUrlManager
 import retrofit2.http.Body
@@ -131,4 +139,53 @@ interface BackupService {
     @Headers(value = [RetrofitUrlManager.DOMAIN_NAME_HEADER + ChatConst.GO_NEW_DOMAIN])
     @POST("/api/v1/query-accounts")
     suspend fun queryAccounts(@Body map: Map<String, Any>): HttpResult<BindAccount>
+
+    // 中心化托管账号：短信验证后由后台创建/登录，返回链地址（账号 ID）与服务端签发的认证 token
+    @Headers(value = [RetrofitUrlManager.DOMAIN_NAME_HEADER + ChatConst.GO_NEW_DOMAIN])
+    @POST("/api/v1/account/login")
+    suspend fun accountLogin(@Body map: Map<String, Any>): HttpResult<HostedAccount>
+
+    // 用当前 FZM-SIGNATURE 刷新认证 token（120 秒有效）
+    @Headers(value = [RetrofitUrlManager.DOMAIN_NAME_HEADER + ChatConst.GO_NEW_DOMAIN])
+    @POST("/api/v1/account/auth-token")
+    suspend fun refreshAccountToken(): HttpResult<HostedAuthToken>
+
+    // 阶段 2：好友/资料（后端 DB 权威，outbox 异步写链）
+    @Headers(value = [RetrofitUrlManager.DOMAIN_NAME_HEADER + ChatConst.GO_NEW_DOMAIN])
+    @POST("/api/v1/friend/list")
+    suspend fun friendList(): HttpResult<FriendListData>
+
+    @Headers(value = [RetrofitUrlManager.DOMAIN_NAME_HEADER + ChatConst.GO_NEW_DOMAIN])
+    @POST("/api/v1/friend/add")
+    suspend fun friendAdd(@Body map: Map<String, Any>): HttpResult<FriendAddData>
+
+    @Headers(value = [RetrofitUrlManager.DOMAIN_NAME_HEADER + ChatConst.GO_NEW_DOMAIN])
+    @POST("/api/v1/friend/delete")
+    suspend fun friendDelete(@Body map: Map<String, Any>): HttpResult<Any>
+
+    @Headers(value = [RetrofitUrlManager.DOMAIN_NAME_HEADER + ChatConst.GO_NEW_DOMAIN])
+    @POST("/api/v1/friend/search")
+    suspend fun friendSearch(@Body map: Map<String, Any>): HttpResult<FriendSearchData>
+
+    @Headers(value = [RetrofitUrlManager.DOMAIN_NAME_HEADER + ChatConst.GO_NEW_DOMAIN])
+    @POST("/api/v1/profile/update")
+    suspend fun updateProfile(@Body map: Map<String, Any>): HttpResult<Any>
+
+    @Headers(value = [RetrofitUrlManager.DOMAIN_NAME_HEADER + ChatConst.GO_NEW_DOMAIN])
+    @POST("/api/v1/profile/get")
+    suspend fun getProfile(): HttpResult<ProfileData>
+
+    // 阶段 4：消息身份公钥（客户端生成，私钥不上传）
+    @Headers(value = [RetrofitUrlManager.DOMAIN_NAME_HEADER + ChatConst.GO_NEW_DOMAIN])
+    @POST("/api/v1/keys/register")
+    suspend fun registerMessageKey(@Body map: Map<String, Any>): HttpResult<MessageKeyRegisterData>
+
+    @Headers(value = [RetrofitUrlManager.DOMAIN_NAME_HEADER + ChatConst.GO_NEW_DOMAIN])
+    @POST("/api/v1/keys/get")
+    suspend fun getMessageKeys(@Body map: Map<String, Any>): HttpResult<MessageKeyData>
+
+    /** 注销账号（PIPL/商店要求）：清除资料、托管密钥与消息公钥。 */
+    @Headers(value = [RetrofitUrlManager.DOMAIN_NAME_HEADER + ChatConst.GO_NEW_DOMAIN])
+    @POST("/api/v1/account/delete")
+    suspend fun deleteAccount(): HttpResult<Any>
 }

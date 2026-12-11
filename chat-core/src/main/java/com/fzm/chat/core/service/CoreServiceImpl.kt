@@ -8,9 +8,12 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Base64
 import com.alibaba.android.arouter.facade.annotation.Route
+import com.fzm.chat.W
 import com.fzm.chat.core.data.AppPreference
 import com.fzm.chat.core.data.contract.sign
+import com.fzm.chat.core.repo.BackupRepository
 import com.fzm.chat.core.session.LoginDelegate
+import com.fzm.chat.core.session.hostedDefaultNickname
 import com.fzm.chat.core.utils.CipherUtils
 import com.fzm.chat.router.core.CoreModule
 import com.fzm.chat.router.core.CoreService
@@ -26,6 +29,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import java.nio.charset.StandardCharsets
 import java.util.*
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * @author zhengjy
@@ -41,6 +45,14 @@ class CoreServiceImpl : CoreService {
 
     private val delegate by rootScope.inject<LoginDelegate>()
     private val mainService by route<MainService>(MainModule.SERVICE)
+    private val backupRepository by rootScope.inject<BackupRepository>()
+
+    private val refreshingToken = AtomicBoolean(false)
+
+    private companion object {
+        /** token 有效期 120 秒，提前到 90 秒刷新 */
+        const val TOKEN_REFRESH_AHEAD_MS = 90_000L
+    }
 
     init {
         Handler(Looper.getMainLooper()).post {
@@ -64,6 +76,17 @@ class CoreServiceImpl : CoreService {
     }
 
     override fun signAuth(): String {
+        if (W.PHONE_LOGIN_ONLY) {
+            // 中心化托管：使用服务端签发的 token，App 不再持有私钥。
+            // 不依赖 delegate.isLogin()：刚登录时 current 的 Room 查询可能还没返回。
+            val token = AppPreference.HOSTED_TOKEN
+            if (token.isNotEmpty() &&
+                System.currentTimeMillis() - AppPreference.HOSTED_TOKEN_AT > TOKEN_REFRESH_AHEAD_MS
+            ) {
+                refreshHostedTokenAsync()
+            }
+            return token
+        }
         if (!delegate.isLogin()) {
             return ""
         }
@@ -80,8 +103,12 @@ class CoreServiceImpl : CoreService {
 
     override fun authPayload(firstConnect: Boolean): ByteArray {
         val info = delegate.current.value
+        // 冷启动/托管登录时 Room 里可能还没有用户资料，nickname 不能为空，
+        // 否则 AuthExt.Builder.setNickname(null) 会抛 NullPointerException 打断长连接认证。
+        val nickname = info?.nickname?.ifEmpty { info.address }
+            ?: hostedDefaultNickname(AppPreference.ADDRESS)
         return Biz.AuthExt.newBuilder().setDevice(Biz.Device.Android)
-            .setNickname(info?.nickname?.ifEmpty { info.address })
+            .setNickname(nickname)
             .setDeviceToken(AppPreference.deviceToken)
             .setConnType(if (!delegate.isAutoLogin() && firstConnect) Biz.AuthExt.ConnType.Connect else Biz.AuthExt.ConnType.Reconnect)
             .setDeviceName("${Build.MANUFACTURER} ${Build.MODEL}")
@@ -96,6 +123,40 @@ class CoreServiceImpl : CoreService {
             val reply = Biz.AuthReply.parseFrom(payload)
             if (reply.uuid != AppPreference.uuid) {
                 mainService?.onOtherEndPointLogin(reply.deviceName, reply.datetime, reply.deviceValue)
+            }
+        }
+    }
+
+    override suspend fun refreshHostedToken(): Boolean {
+        val token = AppPreference.HOSTED_TOKEN
+        if (token.isEmpty()) {
+            return false
+        }
+        return try {
+            val result = backupRepository.refreshAccountToken()
+            val fresh = result.dataOrNull()?.fzmSignature
+            if (!fresh.isNullOrEmpty()) {
+                AppPreference.HOSTED_TOKEN = fresh
+                AppPreference.HOSTED_TOKEN_AT = System.currentTimeMillis()
+                true
+            } else {
+                false
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
+    private fun refreshHostedTokenAsync() {
+        if (!refreshingToken.compareAndSet(false, true)) {
+            return
+        }
+        GlobalScope.launch {
+            try {
+                refreshHostedToken()
+            } finally {
+                refreshingToken.set(false)
             }
         }
     }

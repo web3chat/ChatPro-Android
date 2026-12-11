@@ -134,6 +134,12 @@ class MessageAdapter : BaseProviderMultiAdapter<ChatMessage>(), LoadMoreModule {
         }
         val msgType = msg.msgType
         val type = Biz.MsgType.forNumber(msgType)
+        // 上架版不再展示转账/红包消息卡片（历史消息按不支持类型展示）
+        if (W.PHONE_LOGIN_ONLY && type != null &&
+            (type == Biz.MsgType.Transfer || type == Biz.MsgType.RedPacket || type == Biz.MsgType.RedPacket2)
+        ) {
+            return ChatConst.UNSUPPORTED_MSG_TYPE
+        }
         return if (type != null) {
             msgType
         } else {

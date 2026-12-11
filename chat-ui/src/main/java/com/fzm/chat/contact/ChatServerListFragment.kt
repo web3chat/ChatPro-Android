@@ -12,6 +12,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.viewholder.BaseViewHolder
 import com.fzm.arch.connection.utils.urlKey
 import com.fzm.chat.R
+import com.fzm.chat.W
 import com.fzm.chat.biz.base.BizFragment
 import com.fzm.chat.core.data.bean.ServerGroupInfo
 import com.fzm.chat.databinding.FragmentChatServerListBinding
@@ -120,6 +121,9 @@ class ChatServerListFragment : BizFragment() {
                     mAdapter.setList(servers)
                 }
             }
+        } else if (W.PHONE_LOGIN_ONLY) {
+            // 上架版服务器信息来自本地（不查链）
+            viewModel.serverGroups.observe(this) { mAdapter.setList(it) }
         } else {
             viewModel.current.observe(this) { info ->
                 val list = info.servers.map { ServerGroupInfo(it.id, 0, it.name, it.address) }

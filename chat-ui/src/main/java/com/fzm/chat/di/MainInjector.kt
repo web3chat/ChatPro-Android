@@ -7,6 +7,7 @@ import com.alibaba.android.arouter.facade.template.IProvider
 import com.alibaba.android.arouter.launcher.ARouter
 import com.danikula.videocache.HttpProxyCacheServer
 import com.fzm.chat.R
+import com.fzm.chat.W
 import com.fzm.chat.account.BusinessViewModel
 import com.fzm.chat.account.ImportLocalAccountViewModel
 import com.fzm.chat.biz.QRCodeHelper
@@ -65,7 +66,7 @@ class MainInjector : Injector, IProvider {
         viewModel { ChooseServerViewModel(get(), get(), get()) }
         viewModel { ServerManageViewModel(get(), get(), get(), get(), get()) }
         viewModel { EditInfoViewModel(get()) }
-        viewModel { SecuritySettingViewModel(get(), get()) }
+        viewModel { SecuritySettingViewModel(get(), get(), get()) }
         viewModel { EncryptPasswordViewModel(get(), get(), get()) }
         viewModel { ChatViewModel(get(), get(), get(), get(), get(), get(), get()) }
         viewModel { ContactViewModel(get(), get(), get(), get(), get()) }
@@ -106,6 +107,8 @@ class MainInjector : Injector, IProvider {
             override val priority: Int = 100
             override fun process(context: Context, result: String?): Boolean {
                 val payload = QrLoginPayload.parse(result) ?: return false
+                // 上架版没有本地链私钥，扫码登录暂不可用
+                if (W.PHONE_LOGIN_ONLY) return true
                 ARouter.getInstance().build(MainModule.QR_LOGIN)
                     .withString("sessionId", payload.sessionId)
                     .withString("key", payload.key)
@@ -142,6 +145,8 @@ class MainInjector : Injector, IProvider {
                             .navigation()
                         true
                     } else if (!target.isNullOrEmpty()) {
+                        // 上架版不支持转账二维码，直接吞掉
+                        if (W.PHONE_LOGIN_ONLY) return true
                         val address = uri.getQueryParameter("address")
                         val chain = uri.getQueryParameter("chain")
                         val platform = uri.getQueryParameter("platform")

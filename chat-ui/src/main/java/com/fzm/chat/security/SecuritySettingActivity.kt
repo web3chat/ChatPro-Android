@@ -2,6 +2,7 @@ package com.fzm.chat.security
 
 import android.app.AlertDialog
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.view.LayoutInflater
 import android.view.View
@@ -34,6 +35,7 @@ import com.fzm.chat.router.wallet.WalletService
 import com.fzm.chat.vm.BackupViewModel
 import com.fzm.chat.vm.SecuritySettingViewModel
 import com.fzm.chat.widget.ExportWordsDialog
+import com.fzm.widget.dialog.EasyDialog
 import com.google.android.material.textfield.TextInputEditText
 import com.king.zxing.util.CodeUtils
 import com.zjy.architecture.ext.load
@@ -98,10 +100,13 @@ class SecuritySettingActivity : BizActivity(), View.OnClickListener {
             binding.llMnem.visibility = View.GONE
         }
         if (W.PHONE_LOGIN_ONLY) {
-            // 上架版：不暴露恢复码/S2 导出和收款地址同步入口
+            // 上架版：不暴露恢复码/S2 导出、收款地址同步和依赖本地密钥的密聊密码
             binding.llMnem.visibility = View.GONE
             binding.llS2.visibility = View.GONE
             binding.llChainSync.visibility = View.GONE
+            binding.llEncryptedPassword.visibility = View.GONE
+            // 应用商店/PIPL 要求提供账号注销入口
+            binding.llDeleteAccount.visibility = View.VISIBLE
         }
     }
 
@@ -135,6 +140,21 @@ class SecuritySettingActivity : BizActivity(), View.OnClickListener {
         binding.llEmail.setOnClickListener(this)
         binding.llEncryptedPassword.setOnClickListener(this)
         binding.llChainSync.setOnClickListener(this)
+        binding.llDeleteAccount.setOnClickListener(this)
+        viewModel.deleteResult.observe(this) { event ->
+            event.getContentIfNotHandled()?.let { ok ->
+                // 先关掉 loading 再退出，避免 WindowLeaked
+                dismiss()
+                if (ok) {
+                    toast(R.string.chat_tips_delete_account_success)
+                    loginDelegate.performLogout()
+                    ARouter.getInstance().build(MainModule.CHOOSE_LOGIN).navigation()
+                    finish()
+                } else {
+                    toast(R.string.chat_tips_delete_account_failed)
+                }
+            }
+        }
         backViewModel.bindAccount.observe(this, Observer {
             backViewModel.queryAccounts(myAddress)
         })
@@ -207,6 +227,7 @@ class SecuritySettingActivity : BizActivity(), View.OnClickListener {
     override fun onClick(v: View?) {
         when (v?.id) {
             R.id.ll_chain_sync -> startChainSync()
+            R.id.ll_delete_account -> confirmDeleteAccount()
             R.id.ll_mnem -> {
                 val id = MyWallet.getID()
                 val dialog by route<DialogFragment>(
@@ -288,6 +309,22 @@ class SecuritySettingActivity : BizActivity(), View.OnClickListener {
 
             }
         }
+    }
+
+    /** 注销账号确认：不可恢复，提示链上余额与资料将无法找回。 */
+    private fun confirmDeleteAccount() {
+        EasyDialog.Builder()
+            .setHeaderTitle(getString(R.string.chat_account_menu_delete_account))
+            .setHeaderTitleColor(Color.RED)
+            .setContent(getString(R.string.chat_tips_delete_account_confirm))
+            .setContentColor(Color.RED)
+            .setBottomLeftText(getString(R.string.biz_cancel))
+            .setBottomRightText(getString(R.string.biz_confirm))
+            .setBottomLeftClickListener { it.dismiss() }
+            .setBottomRightClickListener { dialog ->
+                dialog.dismiss()
+                viewModel.deleteAccount()
+            }.create(this).show()
     }
 
     private fun bindPhone() {

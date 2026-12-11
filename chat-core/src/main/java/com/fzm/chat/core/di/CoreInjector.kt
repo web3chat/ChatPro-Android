@@ -131,8 +131,8 @@ class CoreInjector : Injector, IProvider {
             }
             ConnectionManager(serverList, get(named("ConfirmCallback")))
         }
-        single { SocketSender(get(), get(), get()) }
-        single { HttpSender(get(), get(), get(), get()) }
+        single { SocketSender(get(), get(), get(), get()) }
+        single { HttpSender(get(), get(), get(), get(), get()) }
         single { MessageSender(get(), get(), get()) }
         single {
             val delegate: LoginDelegate = get()
@@ -157,7 +157,7 @@ class CoreInjector : Injector, IProvider {
         single<ContractDataSource> {
             NetContractDataSource(get<Retrofit>(contract).create(ContractService::class.java))
         }
-        single { ContractRepository(get(), get(), get()) }
+        single { ContractRepository(get(), get(), get(), get()) }
         single {
             val service =
                 get<Retrofit>(contract).create(TransactionSource.ChatTransactionService::class.java)
@@ -170,6 +170,8 @@ class CoreInjector : Injector, IProvider {
 
         factory<BackupDataSource> { NetBackupDataSource(get<Retrofit>().create(BackupService::class.java)) }
         factory { BackupRepository(get()) }
+        // 阶段 4：消息身份公钥注册/缓存/证书校验
+        single { MessageKeyRepository(get()) }
         // 本地搜索
         factory { SearchRepository(get(), get()) }
         single<SearchDataSource> { LocalSearchDataSource() }
@@ -243,7 +245,7 @@ class CoreInjector : Injector, IProvider {
             mutableListOf<Processor<Biz.Message>>().apply {
                 add(FilterProcessor(get()))
                 if (ChatConfig.ENCRYPT) {
-                    add(DecryptProcessor(get(), get()))
+                    add(DecryptProcessor(get(), get(), get()))
                 }
                 add(DatabaseProcessor(get(), get()))
             }

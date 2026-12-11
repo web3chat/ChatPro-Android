@@ -2,6 +2,7 @@ package com.fzm.chat.app
 
 import android.app.Application
 import android.content.Intent
+import com.fzm.chat.W
 import com.fzm.chat.biz.base.AppConfig
 import com.fzm.chat.biz.base.GlobalConfig
 import com.fzm.chat.core.data.ChatConfig
@@ -15,6 +16,7 @@ import com.fzm.chat.router.oa.OAModule
 import com.fzm.chat.router.push.PushModule
 import com.tencent.bugly.crashreport.CrashReport
 import com.tencent.bugly.crashreport.CrashReport.UserStrategy
+import com.tencent.mmkv.MMKV
 import com.fzm.chat.router.redpacket.RedPacketModule
 import com.fzm.chat.router.route
 import com.fzm.chat.router.rtc.RtcModule
@@ -43,11 +45,26 @@ class App : Application() {
             return
         }
 
-        Arch.init(this, GlobalConfig.DEBUG, GlobalConfig.LOG_ENC_KEY, arrayOf(
-            BizModule.INJECTOR, CoreModule.INJECTOR, MainModule.INJECTOR,
-            RtcModule.INJECTOR, WalletModule.INJECTOR, RedPacketModule.INJECTOR, OAModule.INJECTOR,
-            ShopModule.INJECTOR, PushModule.INJECTOR
-        ))
+        // MMKV 用于聊天本地缓存；此前依赖钱包 SDK 顺带初始化，
+        // 商店包不加载钱包模块，这里显式初始化，避免 MMkvUtil 初始化失败。
+        if (W.PHONE_LOGIN_ONLY) {
+            MMKV.initialize(this)
+        }
+
+        // 上架版不加载钱包/红包/商城模块（含钱包 SDK 初始化），商店包内无币/链入口
+        val injectors = if (W.PHONE_LOGIN_ONLY) {
+            arrayOf(
+                BizModule.INJECTOR, CoreModule.INJECTOR, MainModule.INJECTOR,
+                RtcModule.INJECTOR, OAModule.INJECTOR, PushModule.INJECTOR
+            )
+        } else {
+            arrayOf(
+                BizModule.INJECTOR, CoreModule.INJECTOR, MainModule.INJECTOR,
+                RtcModule.INJECTOR, WalletModule.INJECTOR, RedPacketModule.INJECTOR,
+                OAModule.INJECTOR, ShopModule.INJECTOR, PushModule.INJECTOR
+            )
+        }
+        Arch.init(this, GlobalConfig.DEBUG, GlobalConfig.LOG_ENC_KEY, injectors)
 
         // 崩溃兜底：必须在 Arch.init 之后注册！
         // ChatConfig 的静态初始化依赖 Arch 上下文（AbstractConfig 构造需要 Arch.context），
@@ -65,7 +82,10 @@ class App : Application() {
         bizService?.fetchModuleState()
         bizService?.fetchServerList()
 
-        System.loadLibrary("TrustWalletCore")
+        // 上架版不加载钱包核心库（扫码登录/DApp 钱包均不可用）
+        if (!W.PHONE_LOGIN_ONLY) {
+            System.loadLibrary("TrustWalletCore")
+        }
     }
 
     /**

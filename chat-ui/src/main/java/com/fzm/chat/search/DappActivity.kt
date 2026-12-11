@@ -199,6 +199,11 @@ class DappActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 上架版不提供 DApp 浏览器（会向页面注入钱包），直接关闭
+        if (W.PHONE_LOGIN_ONLY) {
+            finish()
+            return
+        }
         setContentView(binding.root)
         initData()
         ARouter.getInstance().inject(this)

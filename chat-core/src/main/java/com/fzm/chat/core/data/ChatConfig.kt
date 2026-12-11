@@ -66,6 +66,10 @@ object ChatConfig {
             config["GO_NEW_SERVER"]
         }
 
+    /** 用户服务协议 / 隐私政策地址（商店审核与 PIPL 要求可访问） */
+    val TERMS_URL = config["TERMS_URL"].ifEmpty { config["DOWNLOAD_URL"] + "/terms.html" }
+    val PRIVACY_URL = config["PRIVACY_URL"].ifEmpty { config["DOWNLOAD_URL"] + "/privacy.html" }
+
     //business app分享页面
     val DOWNLOAD_URL =
         if (W.appType == WConfig.APP_TTT) {
@@ -189,7 +193,9 @@ object ChatConfig {
      * 来自本机 chat-pro.properties（不入库）。后续应迁移到服务端代扣，
      * 避免热钱包私钥进入安装包；当前先恢复 App 内代扣以保证加好友等链上操作可用。
      */
-    val NO_BALANCE_PRIVATE_KEY = config["NO_BALANCE_PRIVATE_KEY"]
+    // 上架版（托管登录）不做任何链上代扣，运行时也不暴露该私钥
+    val NO_BALANCE_PRIVATE_KEY =
+        if (W.PHONE_LOGIN_ONLY) "" else config["NO_BALANCE_PRIVATE_KEY"]
 
     /**
      * 是否启用消息加密

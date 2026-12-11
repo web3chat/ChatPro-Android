@@ -5,6 +5,7 @@ import chat33.comet.Socket
 import com.fzm.arch.connection.protocol.Protocols
 import com.fzm.arch.connection.utils.print
 import com.fzm.arch.connection.utils.urlKey
+import com.fzm.chat.W
 import com.fzm.chat.core.data.ChatConfig
 import com.fzm.chat.core.data.ChatConst
 import com.fzm.chat.core.data.ChatDatabase
@@ -17,6 +18,7 @@ import com.fzm.chat.core.data.model.contact
 import com.fzm.chat.core.data.msg.MsgState
 import com.fzm.chat.core.data.msg.SendFailReason
 import com.fzm.chat.core.data.msg.toSendFailReason
+import com.fzm.chat.core.repo.MessageKeyRepository
 import com.fzm.chat.core.session.LoginDelegate
 import com.fzm.chat.core.utils.buildProto
 import com.fzm.chat.core.utils.toHttpUrl
@@ -46,7 +48,8 @@ class HttpSender(
     private val client: OkHttpClient,
     private val delegate: LoginDelegate,
     private val contactManager: ContactManager,
-    private val gson: Gson
+    private val gson: Gson,
+    private val messageKeyRepository: MessageKeyRepository
 ) : LoginDelegate by delegate {
 
     companion object {
@@ -162,8 +165,15 @@ class HttpSender(
     private suspend fun ChatMessage.buildByteArray(url: String): ByteArray {
         val body = if (ChatConfig.ENCRYPT) {
             if (channelType == ChatConst.PRIVATE_CHANNEL) {
-                val target = contactManager.getUserInfo(contact, true)
-                buildProto(target.getPubKey(), preference.PRI_KEY)
+                if (W.PHONE_LOGIN_ONLY) {
+                    // 阶段 4：用客户端生成的消息身份密钥加密，与后台托管的链密钥解耦
+                    val myPriv = messageKeyRepository.ownPrivateKey(preference.ADDRESS)
+                    val targetPub = messageKeyRepository.getEncryptionKey(contact)
+                    buildProto(targetPub, myPriv)
+                } else {
+                    val target = contactManager.getUserInfo(contact, true)
+                    buildProto(target.getPubKey(), preference.PRI_KEY)
+                }
             } else {
                 val target = contactManager.getGroupInfo(contact)
                 buildProto(target.key)
