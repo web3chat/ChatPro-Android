@@ -114,7 +114,11 @@ dependencies {
     runtimeOnly project(':redpacket')
     runtimeOnly project(':shop')
     runtimeOnly project(':function:lib-push')
-    runtimeOnly project(':function:rtc')
+    // 商店包（chatphone）第一版不提供实时语音/视频通话，不打包腾讯 TRTC SDK 及其权限/Service
+    chat33proRuntimeOnly project(':function:rtc')
+    cipRuntimeOnly project(':function:rtc')
+    tttRuntimeOnly project(':function:rtc')
+    nchatRuntimeOnly project(':function:rtc')
 
 //    runtimeOnly project(':oss:oss-aliyun')
 //    runtimeOnly project(':oss:oss-huaweiyun')

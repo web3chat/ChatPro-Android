@@ -145,7 +145,7 @@ class ContactInfoActivity : BizActivity(), View.OnClickListener {
             binding.tvAddress.setOnClickListener {c->
                 val data = ClipData.newPlainText("address", it.address)
                 clipboardManager?.setPrimaryClip(data)
-                toast("地址已复制到剪贴板")
+                toast(R.string.chat_tips_copy_address)
             }
 
             checkSendAndTransfer(it, true)
@@ -634,6 +634,7 @@ class ContactInfoActivity : BizActivity(), View.OnClickListener {
                 finish()
             }
             R.id.voice_call -> {
+                if (W.PHONE_LOGIN_ONLY) return
                 ARouter.getInstance().build(RtcModule.VIDEO_CALL)
                     .withString("targetId", address)
                     .withInt("callType", RTCCalling.TYPE_CALL)
@@ -641,6 +642,7 @@ class ContactInfoActivity : BizActivity(), View.OnClickListener {
                     .navigation()
             }
             R.id.video_call -> {
+                if (W.PHONE_LOGIN_ONLY) return
                 ARouter.getInstance().build(RtcModule.VIDEO_CALL)
                     .withString("targetId", address)
                     .withInt("callType", RTCCalling.TYPE_CALL)

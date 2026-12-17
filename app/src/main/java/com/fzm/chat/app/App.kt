@@ -51,11 +51,12 @@ class App : Application() {
             MMKV.initialize(this)
         }
 
-        // 上架版不加载钱包/红包/商城模块（含钱包 SDK 初始化），商店包内无币/链入口
+        // 上架版不加载钱包/红包/商城/实时音视频模块（含钱包 SDK 与腾讯 TRTC SDK 初始化），
+        // 商店包内无币/链入口，第一版也不提供语音/视频通话
         val injectors = if (W.PHONE_LOGIN_ONLY) {
             arrayOf(
                 BizModule.INJECTOR, CoreModule.INJECTOR, MainModule.INJECTOR,
-                RtcModule.INJECTOR, OAModule.INJECTOR, PushModule.INJECTOR
+                OAModule.INJECTOR, PushModule.INJECTOR
             )
         } else {
             arrayOf(

@@ -67,7 +67,8 @@ class QRCodeActivity : BizActivity(), View.OnClickListener {
             viewModel.current.observe(this) {
                 binding.ivAvatar.load(it.avatar, R.drawable.default_avatar_big)
                 binding.tvName.text = it.nickname
-                binding.tvUid.text = it.address
+                binding.tvUid.text =
+                    getString(R.string.chat_tips_address_placeholder, it.address)
                 content = it.address
                 val url = AppConfig.shareCode(content)
                 binding.ivMyQr.setImageBitmap(CodeUtils.createQRCode(url, 350))

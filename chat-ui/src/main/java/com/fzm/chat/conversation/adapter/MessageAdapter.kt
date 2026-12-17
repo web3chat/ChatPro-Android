@@ -128,6 +128,10 @@ class MessageAdapter : BaseProviderMultiAdapter<ChatMessage>(), LoadMoreModule {
             android.util.Log.d("BurnFlow", "[adapter] placeholder: logId=${msg.logId} type=${msg.msgType} isSend=${msg.isSendType}")
             return ChatConst.BURN_PLACEHOLDER_TYPE
         }
+        // 上架版第一版不提供实时语音/视频通话：通话邀请卡片与通话记录均按不支持类型展示
+        if (W.PHONE_LOGIN_ONLY && (msg.isCallInvite || msg.msgType == Biz.MsgType.RTCCall_VALUE)) {
+            return ChatConst.UNSUPPORTED_MSG_TYPE
+        }
         // 通话房间邀请卡片：用本地卡片类型展示（与通话记录气泡区分）
         if (msg.isCallInvite) {
             return ChatConst.CALL_INVITE_TYPE

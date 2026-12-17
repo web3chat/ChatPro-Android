@@ -9,6 +9,7 @@ import android.widget.BaseAdapter
 import android.widget.FrameLayout
 import android.widget.ListView
 import com.fzm.chat.R
+import com.fzm.chat.W
 import com.fzm.chat.conversation.ChatViewModel
 import com.fzm.chat.conversation.adapter.TextMenuAdapter
 import com.fzm.chat.conversation.adapter.TextMenuBean
@@ -129,8 +130,8 @@ class ChatMessagePopup(
                     }
                 }
                 Biz.MsgType.RTCCall -> {
-                    // 通话房间邀请卡片：支持复制链接到外部浏览器打开
-                    if (message.isCallInvite) {
+                    // 通话房间邀请卡片：支持复制链接到外部浏览器打开（上架版不提供通话）
+                    if (!W.PHONE_LOGIN_ONLY && message.isCallInvite) {
                         list.add(copyCallLink(message))
                     }
                 }

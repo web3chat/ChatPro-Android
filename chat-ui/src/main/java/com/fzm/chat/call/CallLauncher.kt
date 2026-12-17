@@ -1,7 +1,9 @@
 package com.fzm.chat.call
 
+import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
 import com.fzm.chat.R
+import com.fzm.chat.W
 import com.fzm.chat.core.data.po.MessageContent
 import com.fzm.widget.dialog.EasyDialog
 
@@ -14,6 +16,10 @@ object CallLauncher {
      * 加入通话房间
      */
     fun join(activity: FragmentActivity, invite: MessageContent) {
+        if (W.PHONE_LOGIN_ONLY) {
+            Toast.makeText(activity, "该功能暂未开放", Toast.LENGTH_SHORT).show()
+            return
+        }
         if (CallSession.active && CallSession.invite?.callUrl != invite.callUrl) {
             EasyDialog.Builder()
                 .setHeaderTitle(activity.getString(R.string.chat_call_busy_title))

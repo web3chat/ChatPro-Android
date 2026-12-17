@@ -105,7 +105,7 @@
                     android:drawablePadding="5dp"
                     android:gravity="center_vertical"
                     android:textColor="@color/biz_color_title"
-                    android:textSize="17sp"
+                    android:textSize="22sp"
                     android:textStyle="bold"
                     android:transitionName="shareName"
                     app:drawableEndCompat="@drawable/ic_edit"
@@ -117,13 +117,13 @@
                     android:layout_height="wrap_content"
                     android:layout_below="@+id/tv_name"
                     android:layout_alignStart="@+id/tv_name"
-                    android:layout_marginTop="5dp"
+                    android:layout_marginTop="6dp"
                     android:drawablePadding="5dp"
                     android:textColor="@color/biz_text_grey_light"
-                    android:textSize="14sp"
+                    android:textSize="12sp"
                     android:transitionName="shareAddress"
                     app:drawableEndCompat="@drawable/ic_copy"
-                    tools:text="UID 123456" />
+                    tools:text="谈信号：1Hcf****dygZ" />
 
                 <RelativeLayout
                     android:id="@+id/rl_qr"

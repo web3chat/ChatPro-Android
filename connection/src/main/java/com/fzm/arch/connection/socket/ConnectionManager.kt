@@ -72,7 +72,10 @@ class ConnectionManager(
             if (servers.isNotEmpty()) {
                 socketUrls.clear()
                 socketUrls.addAll(servers.map {
-                    Uri.parse(it).buildUpon().path("/sub/").build().toString()
+                    // 保留服务器地址里的路径前缀（例如 /api -> /api/sub/）
+                    val uri = Uri.parse(it)
+                    val basePath = uri.path?.trimEnd('/').orEmpty()
+                    uri.buildUpon().path(basePath + "/sub/").build().toString()
                 }.distinct())
                 if (listeners.isNotEmpty()) {
                     // 在MessageDispatcher没有注册前，不连接服务器

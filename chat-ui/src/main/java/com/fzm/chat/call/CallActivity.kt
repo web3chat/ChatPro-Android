@@ -11,6 +11,7 @@ import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.fzm.chat.R
+import com.fzm.chat.W
 import com.fzm.chat.biz.base.BizActivity
 import com.fzm.chat.core.data.po.MessageContent
 import com.fzm.chat.databinding.ActivityCallBinding
@@ -60,6 +61,12 @@ class CallActivity : BizActivity() {
     }
 
     override fun initView() {
+        // 上架版第一版不提供实时语音/视频通话（H5 房间）
+        if (W.PHONE_LOGIN_ONLY) {
+            toast("该功能暂未开放")
+            finish()
+            return
+        }
         // 刘海屏/状态栏适配：本页是 LAYOUT_FULLSCREEN 的全屏 WebView，
         // 不给顶部留白时 H5 页面最顶端内容会被状态栏/刘海遮住
         applyTopInset()

@@ -74,6 +74,13 @@ class SessionFragment : BizFragment(), View.OnClickListener {
     private val delegate by inject<LoginDelegate>()
     private val oaService by route<OAService>(OAModule.SERVICE)
 
+    /** 上架版隐藏广场/公众号，顶部 tab 变为 [私聊, 群聊]，下标整体前移一位 */
+    private val privateTabIndex: Int
+        get() = if (W.PHONE_LOGIN_ONLY) 0 else TAB_PRIVATE
+
+    private val groupTabIndex: Int
+        get() = if (W.PHONE_LOGIN_ONLY) 1 else TAB_GROUP
+
     override val root: View
         get() = binding.root
 
@@ -81,18 +88,30 @@ class SessionFragment : BizFragment(), View.OnClickListener {
         BarUtils.addPaddingTopEqualStatusBarHeight(requireContext(), binding.root)
         binding.vpMessage.apply {
             setCanScroll(true)
-            square = SquareFragment()
             person = SessionListFragment.create(ChatConst.PRIVATE_CHANNEL)
             group = SessionListFragment.create(ChatConst.GROUP_CHANNEL)
-            adapter = ScrollPagerAdapter(
-                childFragmentManager,
-                listOf(
-                    getString(R.string.chat_title_square),
-                    getString(R.string.chat_title_private_chat),
-                    getString(R.string.chat_title_group_chat)
-                ),
-                listOf(square, person, group)
-            )
+            if (W.PHONE_LOGIN_ONLY) {
+                // 上架版第一版不提供广场/公众号
+                adapter = ScrollPagerAdapter(
+                    childFragmentManager,
+                    listOf(
+                        getString(R.string.chat_title_private_chat),
+                        getString(R.string.chat_title_group_chat)
+                    ),
+                    listOf(person, group)
+                )
+            } else {
+                square = SquareFragment()
+                adapter = ScrollPagerAdapter(
+                    childFragmentManager,
+                    listOf(
+                        getString(R.string.chat_title_square),
+                        getString(R.string.chat_title_private_chat),
+                        getString(R.string.chat_title_group_chat)
+                    ),
+                    listOf(square, person, group)
+                )
+            }
             setPageTransformer(false, FadePageTransformer())
             offscreenPageLimit = 2
         }
@@ -103,21 +122,27 @@ class SessionFragment : BizFragment(), View.OnClickListener {
                 backgroundColor = resources.getColor(R.color.biz_red_tips)
             }
         }
-        // 广场 tab 未读角标：进入广场立即清零（基准 = 当前列表里最新的帖子 id）
-        binding.vpMessage.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
-            override fun onPageSelected(position: Int) {
-                if (position == TAB_SQUARE) {
-                    val ctx = context?.applicationContext ?: return
-                    SquareUnread.markSeen(ctx, square.newestPostId())
-                    showSquareUnread(0)
+        if (!W.PHONE_LOGIN_ONLY) {
+            // 广场 tab 未读角标：进入广场立即清零（基准 = 当前列表里最新的帖子 id）
+            binding.vpMessage.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
+                override fun onPageSelected(position: Int) {
+                    if (position == TAB_SQUARE) {
+                        val ctx = context?.applicationContext ?: return
+                        SquareUnread.markSeen(ctx, square.newestPostId())
+                        showSquareUnread(0)
+                    }
                 }
-            }
-        })
-        // 广场列表刷新完成：正在看广场时把新帖记为已读
-        square.onFeedLoaded = { newestId -> onSquareFeedLoaded(newestId) }
+            })
+            // 广场列表刷新完成：正在看广场时把新帖记为已读
+            square.onFeedLoaded = { newestId -> onSquareFeedLoaded(newestId) }
+        }
         LiveDataBus.of(BusEvent::class.java).changeTab().observe(this) {
             if (it.tab == 0) {
-                binding.vpMessage.currentItem = it.subTab
+                // 上架版没有广场 tab，原 subTab(1 私聊 / 2 群聊) 前移一位；原 0 落到私聊
+                val subTab = if (W.PHONE_LOGIN_ONLY) (it.subTab - 1).coerceAtLeast(0) else it.subTab
+                if (subTab < binding.vpMessage.adapter?.count ?: 0) {
+                    binding.vpMessage.currentItem = subTab
+                }
             }
         }
     }
@@ -132,9 +157,9 @@ class SessionFragment : BizFragment(), View.OnClickListener {
             LiveDataBus.of(BusEvent::class.java).unreadMessageNum()
                 .setValue(privateUnread + groupUnread)
             if (privateUnread > 0) {
-                binding.tabLayout.showMsg(TAB_PRIVATE, privateUnread)
+                binding.tabLayout.showMsg(privateTabIndex, privateUnread)
             } else {
-                binding.tabLayout.hideMsg(TAB_PRIVATE)
+                binding.tabLayout.hideMsg(privateTabIndex)
             }
         }
         group.setSessionsChangedListener { sessions ->
@@ -146,15 +171,16 @@ class SessionFragment : BizFragment(), View.OnClickListener {
             LiveDataBus.of(BusEvent::class.java).unreadMessageNum()
                 .setValue(privateUnread + groupUnread)
             if (groupUnread > 0) {
-                binding.tabLayout.showMsg(TAB_GROUP, groupUnread)
+                binding.tabLayout.showMsg(groupTabIndex, groupUnread)
             } else {
-                binding.tabLayout.hideMsg(TAB_GROUP)
+                binding.tabLayout.hideMsg(groupTabIndex)
             }
         }
     }
 
     override fun onResume() {
         super.onResume()
+        if (W.PHONE_LOGIN_ONLY) return
         // 回到会话页先查一次广场新帖，之后每 60s 轮询一次（仅在页面处于前台时）
         checkSquareUnread()
         squareUnreadJob?.cancel()
@@ -186,6 +212,7 @@ class SessionFragment : BizFragment(), View.OnClickListener {
      * 置顶帖 id 比新帖小，天然不会被算作未读。
      */
     private fun checkSquareUnread() {
+        if (W.PHONE_LOGIN_ONLY) return
         if (checkingSquareUnread || !isAdded || !SquareGate.canRead) return
         val ctx = requireContext().applicationContext
         checkingSquareUnread = true
@@ -210,6 +237,7 @@ class SessionFragment : BizFragment(), View.OnClickListener {
 
     /** 广场列表刷新完成回调：正在看广场时把最新帖子记为已读 */
     private fun onSquareFeedLoaded(newestId: Long) {
+        if (W.PHONE_LOGIN_ONLY) return
         if (!isAdded) return
         val ctx = context?.applicationContext ?: return
         SquareUnread.ensureSeen(ctx, newestId)
@@ -221,6 +249,7 @@ class SessionFragment : BizFragment(), View.OnClickListener {
 
     /** 更新「广场」tab 角标（0 = 隐藏） */
     private fun showSquareUnread(count: Int) {
+        if (W.PHONE_LOGIN_ONLY) return
         if (view == null) return
         if (count > 0) {
             binding.tabLayout.showMsg(TAB_SQUARE, count)

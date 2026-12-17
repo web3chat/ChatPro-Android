@@ -216,7 +216,13 @@ class MessageDispatcher(
     private fun String.getServerUrl(): String {
         val cache = cacheMap[this]
         if (cache != null) return cache
-        val uri = tryWith { Uri.parse(this).buildUpon().path("").build() }
+        // 从连接地址 https://host/api/sub/ 还原服务器基地址 https://host/api（保留路径前缀）
+        val uri = tryWith {
+            val raw = Uri.parse(this)
+            val path = raw.path.orEmpty()
+            val basePath = if (path.endsWith("/sub/")) path.removeSuffix("/sub/") else path.removeSuffix("/sub")
+            raw.buildUpon().path(basePath).build()
+        }
         return uri?.toString().also { cacheMap.put(this, it) } ?: this
     }
 }

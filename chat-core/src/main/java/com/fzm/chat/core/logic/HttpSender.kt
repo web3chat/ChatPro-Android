@@ -89,7 +89,9 @@ class HttpSender(
             MessageSubscription.onSendFail(message)
             return
         }
-        val path = uri.buildUpon().path(API_SEND_MSG).build().toString().toHttpUrl()
+        // 保留服务器地址里的路径前缀（例如 /api -> /api/record/push2）
+        val basePath = uri.path?.trimEnd('/').orEmpty()
+        val path = uri.buildUpon().path(basePath + API_SEND_MSG).build().toString().toHttpUrl()
         if (!path.startsWith("http")) {
             logE("MsgFlow", "[send-http] invalid path msgId=${message.msgId} url=$url path=$path")
             message.failReason = SendFailReason.CONNECT_FAILED

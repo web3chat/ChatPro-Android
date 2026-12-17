@@ -220,7 +220,7 @@
     <string name="chat_tips_delete_friend_success">删除好友成功</string>
     <string name="chat_tips_nickname_placeholder">昵称：%1$s</string>
     <string name="chat_tips_group_nickname_placeholder">群昵称：%1$s</string>
-    <string name="chat_tips_address_placeholder">帐号：%1$s</string>
+    <string name="chat_tips_address_placeholder">谈信号：%1$s</string>
     <string name="chat_dialog_delete_friend">删除后，将同时删除与该联系人的聊天消息，确定删除联系人 &lt;font color="%1$s"&gt;%2$s&lt;/font&gt; 吗？</string>
 
     <string name="chat_title_edit_group_name">修改群名</string>
@@ -401,11 +401,11 @@
     <string name="chat_message_unsupported_msg_type">暂不支持此消息，请升级到最新版本</string>
     <string name="chat_tips_file_not_exist">文件不存在</string>
 
-    <string name="chat_tips_search_my_account">我的账号：%1$s</string>
+    <string name="chat_tips_search_my_account">我的谈信号：%1$s</string>
     <string name="chat_tips_search_type_user">用户</string>
     <string name="chat_title_my_qr_code">我的二维码</string>
     <string name="chat_tips_qr_code_friend">扫描二维码加我%1$s好友</string>
-    <string name="chat_action_copy_address">复制帐号</string>
+    <string name="chat_action_copy_address">复制谈信号</string>
     <string name="chat_action_copy_group_num">复制群号</string>
     <string name="chat_tips_copy_download_url">下载链接已复制到剪贴板</string>
     <string name="chat_tips_copy_address">已复制到剪贴板</string>

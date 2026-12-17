@@ -131,7 +131,8 @@ class AccountFragment : BizFragment(), View.OnClickListener {
                     binding.tvName.text = it.nickname
                 }
 
-                binding.tvAddress.text = it.address
+                binding.tvAddress.text =
+                    getString(R.string.chat_tips_address_placeholder, it.address)
                 binding.tvTitle.text = it.nickname
                 binding.tvTitle.alpha = titleAlpha
                 content = it.address

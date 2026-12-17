@@ -18,11 +18,13 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.alibaba.android.arouter.launcher.ARouter
 import com.chad.library.adapter.base.viewholder.BaseViewHolder
 import com.fzm.chat.R
+import com.fzm.chat.W
 import com.fzm.chat.call.CallInviteLink
 import com.fzm.chat.call.CallLauncher
 import com.fzm.chat.core.data.model.ChatMessage
@@ -139,6 +141,11 @@ class ChatText(listener: ChatMessageClickListener) : ChatBaseItem(listener) {
         }
 
         private fun openWebUrl(context: Context, url: String) {
+            // 上架版第一版不提供实时语音/视频通话：拦截历史消息里残留的通话房间链接
+            if (W.PHONE_LOGIN_ONLY && CallInviteLink.looksLikeCallLink(url)) {
+                Toast.makeText(context, "该功能暂未开放", Toast.LENGTH_SHORT).show()
+                return
+            }
             // 通话房间链接：交给通话页处理（会注入 H5Wallet 并追加当前用户昵称后加载 H5）
             val invite = CallInviteLink.parse(url)
             val activity = context as? FragmentActivity

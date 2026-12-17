@@ -40,4 +40,20 @@ object CallInviteLink {
      * 判断是否为通话房间链接
      */
     fun isCallLink(url: String?): Boolean = parse(url) != null
+
+    /**
+     * 是否像通话房间链接（不校验域名；用于上架版拦截历史消息里残留的通话邀请链接）
+     */
+    fun looksLikeCallLink(url: String?): Boolean {
+        if (url.isNullOrEmpty()) return false
+        return try {
+            val uri = Uri.parse(url)
+            val room = uri.getQueryParameter("room")
+            val pin = uri.getQueryParameter("pin")
+            val mode = uri.getQueryParameter("mode")
+            !room.isNullOrEmpty() && !pin.isNullOrEmpty() && (mode == "voice" || mode == "video")
+        } catch (e: Exception) {
+            false
+        }
+    }
 }

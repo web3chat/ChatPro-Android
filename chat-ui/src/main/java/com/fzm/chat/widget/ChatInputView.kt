@@ -77,11 +77,14 @@ class ChatInputView : LinearLayout, View.OnClickListener, AtTextChangeListener {
                     R.string.chat_tips_input_file
                 ) { mIChatInputView?.onSelectFile(it) })
             // 语音聊天（私聊/群聊通用）：建房后发送「加入聊天」卡片
-            add(
-                MsgTypeItem(
-                    R.mipmap.icon_chat_call_voice,
-                    R.string.chat_tips_input_voice_call
-                ) { mIChatInputView?.onStartVoiceCall(it) })
+            // 上架版第一版不提供实时语音/视频通话（H5 房间），入口先隐藏
+            if (!W.PHONE_LOGIN_ONLY) {
+                add(
+                    MsgTypeItem(
+                        R.mipmap.icon_chat_call_voice,
+                        R.string.chat_tips_input_voice_call
+                    ) { mIChatInputView?.onStartVoiceCall(it) })
+            }
             if (channelType == ChatConst.PRIVATE_CHANNEL) {
                 // 阅后即焚（仅私聊入口）：整块贴片图标，与左边“文件”同尺寸同风格（火色）
                 add(

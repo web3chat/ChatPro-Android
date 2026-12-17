@@ -995,6 +995,10 @@ class ChatActivity : BizActivity(), KeyboardHeightObserver, ChatInputView.IChatI
      * 开始音视频通话
      */
     private fun startRTCCall(rtcType: Int) {
+        if (W.PHONE_LOGIN_ONLY) {
+            toast("该功能暂未开放")
+            return
+        }
         ARouter.getInstance().build(RtcModule.VIDEO_CALL)
             .withString("targetId", address)
             .withInt("callType", RTCCalling.TYPE_CALL)
@@ -1496,6 +1500,10 @@ class ChatActivity : BizActivity(), KeyboardHeightObserver, ChatInputView.IChatI
     }
 
     override fun onStartRtc(view: View) {
+        if (W.PHONE_LOGIN_ONLY) {
+            toast("该功能暂未开放")
+            return
+        }
         if (viewModel.isBurnMode()) {
             toast(R.string.chat_tips_burn_type_denied)
             return
@@ -1531,6 +1539,10 @@ class ChatActivity : BizActivity(), KeyboardHeightObserver, ChatInputView.IChatI
      * 语音聊天：去 dtalk H5 建房 → 发一条「加入聊天」卡片 → 自己先进房等待对方
      */
     override fun onStartVoiceCall(view: View) {
+        if (W.PHONE_LOGIN_ONLY) {
+            toast("该功能暂未开放")
+            return
+        }
         if (viewModel.isBurnMode()) {
             toast(R.string.chat_tips_burn_type_denied)
             return
@@ -2089,6 +2101,10 @@ class ChatActivity : BizActivity(), KeyboardHeightObserver, ChatInputView.IChatI
                         .navigation()
                 }
                 Biz.MsgType.RTCCall -> {
+                    if (W.PHONE_LOGIN_ONLY) {
+                        toast("该消息类型已停用")
+                        return
+                    }
                     if (message.isCallInvite) {
                         // 通话房间邀请卡片：点击进入房间
                         CallLauncher.join(this@ChatActivity, message.msg)
